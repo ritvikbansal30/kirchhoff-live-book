@@ -148,6 +148,15 @@ body{background:radial-gradient(1200px 700px at 85% -10%,#4a505b 0,transparent 6
 .intro{max-width:none;background:#fff;border-radius:20px;padding:30px 36px;box-shadow:0 1px 2px rgba(20,20,30,.06),0 10px 28px -14px rgba(20,20,30,.22)}
 .intro>*{max-width:780px}.intro h2{font-family:var(--sans);font-size:17px;font-weight:700}
 @media (max-width:1000px){#app{border-radius:20px;padding:14px 14px 110px}.parts{max-width:94vw;overflow-x:auto}}
+.lv{align-self:center;font-size:13px;font-weight:700;padding:5px 11px;border-radius:7px;white-space:nowrap}
+.lv1{background:#dcefe0;color:#1d5a30}.lv2{background:#dce8f7;color:#1f4a80}.lv3{background:#fbe6c8;color:#7a4300}.lv4{background:#f8d9d2;color:#8c2413}
+.map{display:grid;grid-template-columns:minmax(150px,1.5fr) repeat(4,minmax(0,1fr));gap:12px 10px;align-items:center;margin:12px 0 26px}
+.map>.lv{justify-self:start}.map>div{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+.map button{width:34px;height:34px;border-radius:9px;border:1.5px solid #bbb7b0;background:#fff;color:#1c1c1f;font:600 14px/1 inherit;font-family:inherit;cursor:pointer}
+.map button:hover,.map button:focus-visible{border-color:#c2410c;color:#c2410c}.map button.ok{background:#1d5a30;border-color:#1d5a30;color:#fff}
+@media (max-width:1000px){#app{grid-template-columns:minmax(0,1fr)}.rail{min-width:0;position:static}.lay,.lay.solo,.lay.play{grid-template-columns:minmax(0,1fr)}.parts{justify-content:flex-start}}
+@media (max-width:700px){.intro{padding:20px 18px}.intro h1,.sh h1{font-size:25px}.solist{width:auto;flex-wrap:nowrap;overflow-x:auto}.solist>*{flex:none}.stepc{padding:18px 16px}}
+@media (max-width:700px){.map{grid-template-columns:repeat(4,1fr)}.map>span:first-child{display:none}.map>b{grid-column:1/-1}.map .lv{font-size:11px;padding:4px 6px;white-space:normal}}
 </style></head>
 <body><header class="top"><div class="b">Kirchhoff's Laws <span>&nbsp; Canvas Classes</span></div><div class="prog" id="prog"></div></header>
 <div id="app"></div>
@@ -625,21 +634,368 @@ T1:{q:String.raw`Find the current in the outer loop.`,steps:[
  {t:"The 24 Ω — yours",hl:{br:[1]},in:{p:"Current in the 24 Ω with both cells (A)",ans:0,tol:0.01,u:"A"},h:String.raw`<p>The two 0.4 A contributions: same way or opposite?</p>`,rev:String.raw`\[0.4-0.4=0\]`},
  {t:"The outer loop — yours",hl:{br:[0,2]},in:{p:"Outer-loop current (A)",ans:1.8,tol:0.01,u:"A"},ar:[[2,1,"1.8 A"],[0,1,"1.8 A"]],h:String.raw`<p>Add the two outer contributions.</p>`,rev:String.raw`\[1+0.8=1.8\ \text{A}\]<p>Check: \(21.6+28.8=1.8\times(8+16+4)\). ✓</p>`}]}
 };
+/* ============ THE LADDER: new problems, easy to hard ============ */
+const loopC=(left,top,right,bot)=>({nodes:{A:[0,0],B:[4.6,0],C:[4.6,3.2],D:[0,3.2]},gnd:"D",br:[{a:"D",b:"A",el:left},{a:"A",b:"B",el:top},{a:"B",b:"C",el:right},{a:"C",b:"D",el:bot}]});
+const threeC=(l,m,r)=>({nodes:{T1:[0,0],T2:[3.2,0],T3:[6.4,0],B1:[0,3.2],B2:[3.2,3.2],B3:[6.4,3.2]},gnd:"B1",br:[{a:"B1",b:"T1",el:l},{a:"T1",b:"T2"},{a:"T2",b:"T3"},{a:"B2",b:"T2",el:m},{a:"B3",b:"T3",el:r},{a:"B1",b:"B2"},{a:"B2",b:"B3"}]});
+const starC=()=>({nodes:{e1:[0,1.8],e2:[2.4,0],O:[2.4,1.8],e3:[4.8,1.8],e4:[2.4,3.6]},gnd:"O",br:[{a:"e1",b:"O"},{a:"e2",b:"O"},{a:"O",b:"e3"},{a:"O",b:"e4"}]});
+const brg=(p,q,r,x,m,E)=>({nodes:{A:[0,2],B:[3.4,0],D:[3.4,4],C:[6.8,2]},gnd:"C",br:[{a:"A",b:"B",el:[p]},{a:"B",b:"C",el:[q]},{a:"A",b:"D",el:[r]},{a:"D",b:"C",el:[x]},...(m?[{a:"B",b:"D",el:[m]}]:[]),{a:"C",b:"A",via:[[6.8,5.6],[0,5.6]],el:[E]}]});
+const gridC=()=>{const nm=(i,j)=>i===1&&j===1?"A":i===2&&j===1?"B":"g"+i+j,n={},br=[];for(let i=0;i<4;i++)for(let j=0;j<3;j++){n[nm(i,j)]=[i*1.7,j*1.7];if(i)br.push({a:nm(i-1,j),b:nm(i,j)});if(j)br.push({a:nm(i,j-1),b:nm(i,j)})}
+ n.in1=[.75,2.65];n.out1=[4.35,2.65];br.push({a:"in1",b:"A"},{a:"B",b:"out1"});return {nodes:n,gnd:"A",br,giv:[[br.length-2,1,"1 A"],[br.length-1,1,"1 A"]]}};
+const cubeEdge=()=>{const c=JSON.parse(JSON.stringify(MP.find(m=>m.id==="S3").c));c.br.forEach(b=>b.el.forEach(e=>{if(e.t==="R")e.v=12}));c.br[12]={a:"2",b:"1",via:[[4,7.2],[0,7.2]],el:[E_(7)]};return c};
+P.push(
+/* --- junction rule --- */
+{id:"j1",title:"Four wires at one point",...starC(),giv:[[0,1,"3 A"],[1,1,"4 A"],[2,1,"2 A"],[3,1,"I"]],ask:{},unit:"A",ans:5,tol:.01,
+ stmt:"Four wires meet at O. 3 A and 4 A come in; 2 A goes out to the right. What is the current I going out at the bottom?",
+ hints:["Add up everything that comes in.","7 A comes in, so 7 A must go out.","2 + I = 7."],
+ mist:[[9,"You added all three. Only 3 A and 4 A come in; 2 A goes out."],[7,"7 A is the total going out. 2 A of it has already left to the right."],[-5,"I is drawn going out, and it does go out: positive."]],
+ sol:`In = out at O:<div class="eq">3 + 4 = 2 + I
+I = 5 A</div>`},
+{id:"j2",title:"One battery, three lamps",nodes:{T0:[0,0],T1:[2.4,0],T2:[4.8,0],T3:[7.2,0],B0:[0,3.2],B1:[2.4,3.2],B2:[4.8,3.2],B3:[7.2,3.2]},gnd:"B0",
+ br:[{a:"B0",b:"T0",el:[E_(12)]},{a:"T0",b:"T1"},{a:"T1",b:"T2"},{a:"T2",b:"T3"},{a:"T1",b:"B1",el:[R_(24,"Lamp 1")]},{a:"T2",b:"B2",el:[R_(8,"Lamp 2")]},{a:"T3",b:"B3",el:[R_(6,"Lamp 3")]},{a:"B1",b:"B0"},{a:"B2",b:"B1"},{a:"B3",b:"B2"}],
+ giv:[[4,1,"0.5 A"],[5,1,"1.5 A"],[6,1,"2 A"]],ask:{br:0},unit:"A",ans:4,tol:.01,
+ stmt:"A battery feeds three lamps, which take 0.5 A, 1.5 A and 2 A. What current does the battery supply?",
+ hints:["Follow the current from the battery along the top wire. Where does it split?","Some leaves at each lamp. Nothing is lost on the way.","0.5 + 1.5 + 2."],
+ mist:[[2,"That is only lamp 3."],[3.5,"You left out lamp 1."]],
+ sol:`Everything the battery sends out leaves through one of the lamps:<div class="eq">I = 0.5 + 1.5 + 2 = 4 A</div>This is why a fuse at the supply must be rated for the sum of all the branches.`},
+{id:"j3",title:"The arrow was a guess",...starC(),giv:[[0,1,"2 A"],[1,1,"3 A"],[2,1,"9 A"],[3,1,"I"]],ask:{},unit:"A",ans:-4,tol:.01,
+ stmt:"2 A and 3 A come into O, and 9 A goes out to the right. Somebody drew the arrow for I pointing out of O. Find I, with its sign.",
+ hints:["Write in = out using the arrows exactly as they are drawn.","2 + 3 = 9 + I.","A negative answer means the real current runs against the arrow."],
+ mist:[[4,"Right size. But the arrow is drawn going out, and 4 A must really come in, so I is negative."],[14,"9 A goes out, so it does not add to the 2 A and 3 A."]],
+ sol:`Trust the arrows as drawn:<div class="eq">2 + 3 = 9 + I
+I = −4 A</div>The minus sign says 4 A really flows <b>into</b> O. A wrong guess costs nothing: the sign puts it right.`},
+{id:"j4",title:"Three junctions in a row",nodes:{e1:[0,1.4],P:[1.9,1.4],Q:[4,1.4],R:[6.1,1.4],a1:[1.9,3.2],a2:[4,3.2],a3:[4,-.4],b1:[7.8,.1],b2:[7.8,2.7]},gnd:"P",
+ br:[{a:"e1",b:"P"},{a:"P",b:"a1"},{a:"P",b:"Q"},{a:"Q",b:"a2"},{a:"a3",b:"Q"},{a:"Q",b:"R"},{a:"R",b:"b1"},{a:"R",b:"b2"}],
+ giv:[[0,1,"8 A"],[1,1,"3 A"],[3,1,"1 A"],[4,1,"2 A"],[6,1,"I"],[7,1,"I"]],ask:{},unit:"A",ans:3,tol:.01,
+ stmt:"8 A enters at P, where 3 A leaves. At Q, 1 A leaves and 2 A comes in. At R the current splits into two equal parts I. Find I.",
+ hints:["Take one junction at a time, starting where you know most: P.","P to Q carries 8 − 3 = 5 A. At Q: 5 + 2 = 1 + (current to R).","6 A reaches R and splits equally."],
+ mist:[[6,"6 A reaches R. It then splits into two equal parts."],[2,"At Q, the 2 A comes in: it adds."],[2.5,"You skipped junction Q."]],
+ sol:`One junction at a time:<div class="eq">P:  8 = 3 + PQ,  so PQ = 5 A
+Q:  5 + 2 = 1 + QR,  so QR = 6 A
+R:  6 = 2I,  so I = 3 A</div>`},
+{id:"j5",title:"A square with a diagonal",nodes:{A:[0,0],B:[4,0],C:[4,3.4],D:[0,3.4],a1:[-1.7,0],b1:[5.7,0],c1:[5.7,3.4],d1:[-1.7,3.4]},gnd:"A",
+ br:[{a:"a1",b:"A"},{a:"A",b:"B"},{a:"A",b:"C"},{a:"A",b:"D"},{a:"B",b:"b1"},{a:"B",b:"C"},{a:"D",b:"d1"},{a:"D",b:"C"},{a:"C",b:"c1"}],
+ giv:[[0,1,"10 A"],[1,1,"5 A"],[2,1,"3 A"],[4,1,"3 A"],[6,1,"1 A"],[7,1,"I"]],ask:{},unit:"A",ans:1,tol:.01,
+ stmt:"10 A enters at A. AB carries 5 A and the diagonal AC carries 3 A. 3 A leaves at B and 1 A leaves at D. Find the current I from D to C.",
+ hints:["Which junction has only one unknown wire? Start there.","A: 10 = 5 + 3 + AD, so AD = 2 A.","D: 2 = 1 + I."],
+ mist:[[2,"2 A is the current in AD. Then 1 A leaves at D."],[6,"6 A is the current leaving at C."]],
+ sol:`<div class="eq">A:  10 = 5 + 3 + AD,  so AD = 2 A
+D:  2 = 1 + I,  so I = 1 A</div>Check at the far corner: BC = 5 − 3 = 2 A, so 3 + 2 + 1 = 6 A leaves at C. The whole square also obeys the rule: 10 in, 3 + 1 + 6 out.`},
+{id:"j6",title:"You don't need to know what's inside",nodes:{p1:[1.2,1.2],p2:[3.6,.6],p3:[5.2,2.2],p4:[3.8,3.9],p5:[1.3,3.5],q1:[-.5,.3],q2:[4,-1],q3:[7.1,2.2],q4:[4.6,5.5],q5:[-.4,4.5]},gnd:"p1",
+ br:[["p1","p2"],["p2","p3"],["p3","p4"],["p4","p5"],["p5","p1"]].map(([a,b])=>({a,b,el:[R_(1," ")]})).concat([{a:"q1",b:"p1"},{a:"p2",b:"q2"},{a:"q3",b:"p3"},{a:"p4",b:"q4"},{a:"q5",b:"p5"}]),
+ giv:[[5,1,"4 A"],[6,1,"7 A"],[7,1,"2 A"],[8,1,"5 A"],[9,1,"I"]],ask:{},unit:"A",ans:6,tol:.01,
+ stmt:"Five unknown resistors form a ring. Outside wires bring in 4 A and 2 A and take away 7 A and 5 A. Find the current I coming in through the fifth wire.",
+ hints:["You cannot find the currents inside the ring. Do you need them?","Charge cannot pile up anywhere in the ring, so treat the whole ring as one big junction.","4 + 2 + I = 7 + 5."],
+ mist:[[-6,"I is drawn coming in, and it does come in: positive."],[18,"Keep in and out on opposite sides: 4 + 2 + I = 7 + 5."]],
+ sol:`Draw a closed curve round the whole ring. What crosses it inwards must cross it outwards:<div class="eq">4 + 2 + I = 7 + 5
+I = 6 A</div>The junction rule works for any closed region, not just a point. JEE uses this to hide a one-line answer inside a scary network.`},
+{id:"g1",title:"An endless net of wires",...gridC(),ask:{},unit:"A",ans:.5,tol:.001,
+ stmt:"A square net of identical wires goes on for ever in every direction. 1 A is fed in at A and taken out at the next corner, B. Find the current in the wire AB.",
+ hints:["Think of two simpler jobs: only feeding in at A, and only taking out at B. Then add them.","Feed 1 A in at A and let it spread away to infinity. The four wires at A look exactly alike, so each carries 1/4 A.","Taking 1 A out at B pulls 1/4 A along each of its four wires too. In AB, both flow from A to B."],
+ mist:[[.25,"That is only the current fed in at A. Taking 1 A out at B adds as much again."],[1,"Some of the current goes the long way round."]],
+ sol:`<div class="eq">feed in at A only:  AB carries 1/4 A, from A to B
+take out at B only: AB carries 1/4 A, from A to B
+both together:      AB carries 1/2 A</div>Junction rule, symmetry and adding. If each wire is R, the voltage between A and B is R/2, so the resistance of the endless net between neighbours is R/2.`},
+/* --- one loop --- */
+{id:"l1",title:"One cell, two resistors",...loopC([E_(12)],[R_(4)],[R_(2)]),ask:{br:1},unit:"A",ans:2,tol:.01,
+ stmt:"A 12 V cell drives current through 4 Ω and 2 Ω. Find the current.",
+ hints:["There is only one path, so one current I everywhere.","Walk round clockwise: up 12 V in the cell, down 4I, down 2I, and you are back.","12 − 4I − 2I = 0."],
+ mist:[[3,"You used only the 4 Ω."],[6,"You used only the 2 Ω."],[9,"The resistors are one after the other: add them to get 6 Ω."]],
+ sol:`<div class="eq">+12 − 4I − 2I = 0
+I = 12/6 = 2 A</div>`},
+{id:"l2",title:"The missing voltage",...loopC([E_(9)],[R_(4,"loses 4 V")],[R_(2,"loses 2 V")],[R_(3,"loses ?")]),ask:{vdiff:["C","D"]},unit:"V",ans:3,tol:.01,
+ stmt:"A 9 V cell feeds three resistors in one loop. The first two lose 4 V and 2 V. How many volts are lost in the third?",
+ hints:["You start and finish at the same point. What must the ups and downs add to?","Up 9, down 4, down 2, down x.","9 − 4 − 2 − x = 0."],
+ mist:[[9,"9 V is shared among all three."],[6,"6 V is lost in the first two together."]],
+ sol:`<div class="eq">+9 − 4 − 2 − x = 0
+x = 3 V</div>You did not need the current or any resistance. The loop rule is only about voltages.`},
+{id:"l3",title:"Two cells helping each other",...loopC([E_(6)],[R_(1)],[E_(3)],[R_(2)]),ask:{br:1},unit:"A",ans:3,tol:.01,
+ stmt:"A 6 V and a 3 V cell are in one loop with 1 Ω and 2 Ω. Look at the plates carefully, then find the current.",
+ hints:["Walk clockwise. Which plate of each cell do you meet first?","Both cells are met at the − plate first, so both count +.","6 + 3 − I(1 + 2) = 0."],
+ mist:[[1,"You subtracted the cells. Going clockwise you meet the − plate first in both, so they add."],[2,"You left out the 3 V cell."]],
+ sol:`<div class="eq">+6 − 1·I + 3 − 2I = 0
+9 = 3I,  so I = 3 A</div>`},
+{id:"l4",title:"A real battery",...loopC([E_(12),R_(1,"r 1 Ω")],[],[R_(5)]),ask:{vdiff:["A","D"]},unit:"V",ans:10,tol:.01,
+ stmt:"A 12 V battery has 1 Ω of resistance inside it (r). It is joined to a 5 Ω resistor. What does a voltmeter across the battery read?",
+ hints:["Find the current first. r is part of the loop.","I = 12/(1 + 5) = 2 A.","Some volts are lost inside the battery: 12 − 2 × 1."],
+ mist:[[12,"12 V is the emf. While current flows, some of it is lost inside."],[2,"2 is the current in amperes (and also the volts lost inside)."]],
+ sol:`<div class="eq">I = 12/(1 + 5) = 2 A
+V = E − I·r = 12 − 2 = 10 V</div>Check: the 5 Ω has 2 × 5 = 10 V across it, the same two points.`},
+{id:"l5",title:"Two cells against each other",...loopC([E_(10)],[R_(1)],[E_(-4)],[R_(2)]),ask:{br:1},unit:"A",ans:2,tol:.01,
+ stmt:"A 10 V cell and a 4 V cell face each other in a loop with 1 Ω and 2 Ω. Find the current.",
+ hints:["Walk clockwise. You meet the + plate of the 4 V cell first.","So the 4 V cell counts −4.","10 − 4 − 3I = 0."],
+ mist:[[4.667,"You added the cells. The 4 V cell is met + plate first, so it counts −4."],[3.33,"You left out the 4 V cell."]],
+ sol:`<div class="eq">+10 − 1·I − 4 − 2I = 0
+I = 6/3 = 2 A, clockwise</div>The bigger cell wins and pushes current backwards through the smaller one, charging it.`},
+{id:"l6",title:"Ten cells, three put in backwards",...loopC([E_(8,"10 cells"),R_(5,"10 × 0.5 Ω")],[],[R_(3)]),ask:{br:0},unit:"A",ans:1,tol:.01,
+ stmt:"Ten cells, each 2 V with internal resistance 0.5 Ω, are joined in a row to a 3 Ω resistor. By mistake three of the cells are put in backwards. Find the current.",
+ hints:["A reversed cell takes away 2 V. Does its resistance disappear?","Seven cells help and three oppose: net emf (7 − 3) × 2 = 8 V.","All ten resistances still count: 10 × 0.5 = 5 Ω."],
+ mist:[[1.75,"Reversed cells do not just drop out. Each one cancels a good cell: 7 − 3 = 4 cells' worth."],[2.5,"That is with all ten the right way round."],[1.6,"All ten internal resistances stay in the loop, not just four."]],
+ sol:`Each backward cell cancels one good cell, but resistance has no direction:<div class="eq">E = (7 − 3) × 2 = 8 V
+R = 10 × 0.5 + 3 = 8 Ω
+I = 8/8 = 1 A</div>`},
+{id:"l7",title:"A battery that reads zero",...loopC([E_(10),R_(5,"r₁ 5 Ω")],[E_(10),R_(3,"r₂ 3 Ω")],[R_(2,"R = ?")]),ask:{},calc:s=>2,unit:"Ω",ans:2,tol:.01,
+ stmt:"Two 10 V cells with internal resistances 5 Ω and 3 Ω are joined in series to a resistor R. For one value of R the voltmeter across the first cell (the 5 Ω one) reads zero. Find R.",
+ hints:["Reading zero means the cell loses all its emf inside itself: E = I r₁.","So I = 10/5 = 2 A.","Whole loop: 20 = 2(5 + 3 + R)."],
+ mist:[[10,"20 V / 2 A = 10 Ω is the whole loop. Take away 5 Ω and 3 Ω."],[5,"R is not equal to r₁. Use the loop equation with both internal resistances."]],
+ sol:`<div class="eq">10 − 5I = 0,  so I = 2 A
+20 = 2(5 + 3 + R)
+R = 2 Ω</div>In general R = r₁ − r₂. It only works for the cell with the larger internal resistance.`},
+{id:"l8",title:"Three cells in a ring",nodes:{A:[0,3.6],B:[2.6,0],C:[5.2,3.6]},gnd:"C",br:[{a:"A",b:"B",el:[E_(2),R_(1)]},{a:"B",b:"C",el:[E_(4),R_(2)]},{a:"C",b:"A",el:[E_(6),R_(3)]}],ask:{vdiff:["A","C"]},unit:"V",ans:0,tol:.001,
+ stmt:"Three cells are joined in a ring, all pushing the same way: 2 V with 1 Ω, 4 V with 2 Ω and 6 V with 3 Ω inside. An ideal voltmeter is put across the 6 V cell, from A to C. What does it read?",
+ hints:["Find the current round the ring first.","I = (2 + 4 + 6)/(1 + 2 + 3) = 2 A.","Across the 6 V cell: 6 − 2 × 3."],
+ mist:[[6,"6 V is its emf. It also loses I × r inside."],[12,"12 V is the total emf round the ring."],[2,"2 is the current in amperes."]],
+ sol:`<div class="eq">I = 12/6 = 2 A
+V = 6 − 2 × 3 = 0</div>The same is true for the others: 2 − 2 × 1 = 0 and 4 − 2 × 2 = 0. When E/r is the same for every cell, each cell uses up all its emf inside itself. Every point of the ring is at the same potential, though 2 A is flowing.`},
+/* --- potential --- */
+{id:"v1",title:"Down one resistor",nodes:{A:[0,0],B:[4.4,0]},gnd:"B",br:[{a:"A",b:"B",el:[R_(3)]}],giv:[[0,1,"2 A"]],ask:{},unit:"V",ans:4,tol:.01,
+ stmt:"A is at 10 V. A current of 2 A flows from A to B through 3 Ω. What is the potential of B?",
+ hints:["Current flows from high to low potential. Is B higher or lower than A?","It drops by I × R = 2 × 3.","10 − 6."],
+ mist:[[6,"6 V is the drop. Take it away from 10 V."],[16,"Walking along the current, the potential falls."]],
+ sol:`<div class="eq">V_B = 10 − 2 × 3 = 4 V</div>`},
+{id:"v2",title:"A branch with a loose end",nodes:{A:[0,0],B:[5,0]},gnd:"A",br:[{a:"A",b:"B",el:[R_(4),E_(6)]}],ask:{},unit:"V",ans:8,tol:.01,
+ stmt:"A is at 2 V. From A a wire runs through 4 Ω and a 6 V cell to B, which is not connected to anything. What is the potential of B?",
+ hints:["B is a loose end. Can any current flow?","No current, so nothing is lost in the 4 Ω.","The cell is crossed − to +: 2 + 0 + 6."],
+ mist:[[2,"No current flows, but the cell still raises the potential by 6 V."],[-4,"You cross the cell from − to +: up, not down."]],
+ sol:`<div class="eq">V_B = 2 − 0 × 4 + 6 = 8 V</div>No current means no loss in the resistor. The emf of the cell is still there.`},
+{id:"v3",title:"Below zero",nodes:{A:[0,0],B:[4.6,0],C:[4.6,3.2],D:[0,3.2]},gnd:"C",br:loopC([E_(12)],[R_(1)],[R_(3)],[R_(2)]).br,ask:{vdiff:["D","C"]},unit:"V",ans:-4,tol:.01,
+ stmt:"A 12 V cell drives current round 1 Ω, 3 Ω and 2 Ω. Corner C is called 0 V (it is earthed). Find the potential of D.",
+ hints:["Find the current first: 12/(1 + 3 + 2).","I = 2 A, clockwise. It flows from C to D through the 2 Ω.","Walk along the current from C: 0 − 2 × 2."],
+ mist:[[4,"Current flows from C to D, so D is the lower one: negative."],[8,"8 V is the potential of A."]],
+ sol:`<div class="eq">I = 12/6 = 2 A
+V_D = 0 − 2 × 2 = −4 V</div>Negative is fine. It only means D is lower than the point we chose to call zero. Check: V_A = −4 + 12 = 8 V.`},
+{id:"v4",title:"Between the two midpoints",...brg(R_(2),R_(4),R_(4),R_(2),null,E_(12)),ask:{vdiff:["B","D"]},unit:"V",ans:4,tol:.01,
+ stmt:"A 12 V cell is joined across A and C. The upper path is 2 Ω then 4 Ω; the lower path is 4 Ω then 2 Ω. Find V<sub>B</sub> − V<sub>D</sub>.",
+ hints:["The two paths do not affect each other. Each has 12 V across 6 Ω.","Each path carries 2 A. Take C as 0 V.","V_B = 2 × 4 = 8 V and V_D = 2 × 2 = 4 V."],
+ mist:[[0,"The ratios differ: 2 : 4 on top, 4 : 2 below."],[-4,"B is the higher one: it has 4 Ω between it and C."],[8,"8 V is V_B alone."]],
+ sol:`Take V_C = 0. Each path carries 12/6 = 2 A.<div class="eq">V_B = 2 × 4 = 8 V
+V_D = 2 × 2 = 4 V
+V_B − V_D = 4 V</div>Join B to D with a resistor and current would flow from B to D. That is the Wheatstone bridge, coming in stage 6.`},
+/* --- two loops --- */
+{id:"t1",title:"One cell, two separate loops",...threeC([E_(12)],[R_(4)],[R_(6)]),ask:{br:0},unit:"A",ans:5,tol:.01,
+ stmt:"An ideal 12 V cell feeds a 4 Ω and a 6 Ω side by side. Find the current through the cell.",
+ hints:["Walk the loop with the cell and the 4 Ω only.","12 − 4I₁ = 0 gives 3 A. Do the same for the cell and the 6 Ω.","3 A and 2 A join at the cell."],
+ mist:[[1.2,"They are side by side, not one after the other."],[3,"That is only the 4 Ω."],[2,"That is only the 6 Ω."]],
+ sol:`<div class="eq">12 − 4 I₁ = 0,  so I₁ = 3 A
+12 − 6 I₂ = 0,  so I₂ = 2 A
+cell: 3 + 2 = 5 A</div>Two loop rules, then one junction rule. Every circuit in this stage is solved the same way.`},
+{id:"t2",title:"Two cells sharing one resistor",...threeC([E_(11),R_(1)],[R_(5)],[E_(12),R_(2)]),ask:{br:3},abs:true,unit:"A",ans:2,tol:.01,
+ stmt:"An 11 V cell with 1 Ω and a 12 V cell with 2 Ω both feed the 5 Ω in the middle. Find the current in the 5 Ω.",
+ hints:["Call the cell currents I₁ and I₂, both upwards. The 5 Ω then carries I₁ + I₂.","Left: 11 − I₁ − 5(I₁ + I₂) = 0. Right: 12 − 2I₂ − 5(I₁ + I₂) = 0.","6I₁ + 5I₂ = 11 and 5I₁ + 7I₂ = 12."],
+ mist:[[1,"1 A is the current from each cell. They join in the 5 Ω."],[10,"10 V is the voltage across the 5 Ω."]],
+ sol:`<div class="eq">left:  11 − I₁ − 5(I₁ + I₂) = 0,  so 6I₁ + 5I₂ = 11
+right: 12 − 2I₂ − 5(I₁ + I₂) = 0,  so 5I₁ + 7I₂ = 12
+I₁ = 1 A,  I₂ = 1 A,  5 Ω carries 2 A</div>`},
+{id:"t3",title:"Make the middle current zero",...threeC([E_(12),R_(2)],[R_(4)],[E_(-18,"X = ?"),R_(3)]),ask:{},unit:"V",ans:18,tol:.01,
+ stmt:"The left branch has 12 V and 2 Ω. The right branch has an unknown cell X (turned the other way) and 3 Ω. What must X be so that no current flows in the middle 4 Ω?",
+ hints:["No current in the 4 Ω means no voltage across it. What does that say about the top and bottom wires?","They are at the same potential. So the left loop alone gives 12 − 2I = 0.","I = 6 A goes on through the right branch: X = 3 × 6."],
+ mist:[[12,"Equal emfs only work if the resistances are equal too."],[8,"Upside down: the same current flows in both, so X/3 = 12/2."]],
+ sol:`With no current in the 4 Ω, its two ends are at the same potential:<div class="eq">left:  12 − 2I = 0,  so I = 6 A
+right: X − 3I = 0,  so X = 18 V</div>The 4 Ω could be any value at all. Rule to remember: E/r must be equal on the two sides.`},
+{id:"t4",title:"Work back from the ammeters",...threeC([E_(14),R_(2)],[R_(4)],[E_(18,"E = ?"),R_(3)]),giv:[[0,1,"1 A"]],ask:{},unit:"V",ans:18,tol:.01,
+ stmt:"An ammeter shows 1 A going up through the 14 V cell and its 2 Ω. The middle resistor is 4 Ω. Find the emf E of the right-hand cell, which has 3 Ω with it.",
+ hints:["The left branch tells you the voltage between the top and bottom wires.","14 − 1 × 2 = 12 V, so the 4 Ω carries 3 A.","1 A comes from the left, so 2 A comes from the right: E = 12 + 2 × 3."],
+ mist:[[12,"12 V is the voltage between the wires. E must also supply the loss in its own 3 Ω."],[21,"The right branch carries 3 − 1 = 2 A, not 3 A."],[6,"The 3 Ω is a loss that E must cover: add it to 12 V."]],
+ sol:`<div class="eq">top wire above bottom: 14 − 1 × 2 = 12 V
+4 Ω carries 12/4 = 3 A
+right branch: 3 − 1 = 2 A
+E = 12 + 2 × 3 = 18 V</div>No simultaneous equations: one known current unlocks the rest.`},
+{id:"t5",title:"Flip one cell and measure again",...threeC([E_(12,"E₁"),R_(2)],[R_(1)],[E_(8,"E₂"),R_(2)]),ask:{},unit:"V",ans:8,tol:.01,
+ stmt:"Two cells E₁ and E₂, each with 2 Ω, feed a 1 Ω in the middle, which carries 5 A downwards. When E₂ is turned round, the 1 Ω carries 1 A downwards. Find E₂.",
+ hints:["Write both loop equations with letters: E₁ − 2I₁ − (I₁ + I₂) = 0 and E₂ − 2I₂ − (I₁ + I₂) = 0.","Add them. With I = I₁ + I₂ you get E₁ + E₂ = 2I + 2I = 4I.","First reading: E₁ + E₂ = 20. After flipping: E₁ − E₂ = 4."],
+ mist:[[12,"12 V is E₁. Turning E₂ round lowered the current, so E₂ is found from half the difference."],[16,"2E₂ = 16. Halve it."],[2,"Each volt of emf gives only 1/4 A in the middle: E₁ + E₂ = 4I."]],
+ sol:`Add the two loop equations, with I = I₁ + I₂ in the 1 Ω:<div class="eq">E₁ + E₂ − 2I − 2I = 0,  so E₁ + E₂ = 4I
+as drawn: E₁ + E₂ = 20
+flipped:  E₁ − E₂ = 4
+E₁ = 12 V,  E₂ = 8 V</div>Adding the equations meant we never needed I₁ or I₂ separately.`},
+/* --- nodes --- */
+{id:"n1",title:"The point in between",nodes:{A:[0,0],X:[3.2,0],B:[6.4,0]},gnd:"B",br:[{a:"A",b:"X",el:[R_(2)]},{a:"X",b:"B",el:[R_(4)]},{a:"B",b:"A",via:[[6.4,2.2],[0,2.2]],el:[E_(12)]}],ask:{vdiff:["X","B"]},unit:"V",ans:8,tol:.01,
+ stmt:"A is at 12 V and B is at 0 V. Between them are 2 Ω and 4 Ω. Find the potential x of the point X.",
+ hints:["The current arriving at X equals the current leaving it.","Arriving: (12 − x)/2. Leaving: (x − 0)/4.","Multiply by 4: 24 − 2x = x."],
+ mist:[[4,"4 V is the drop across the 2 Ω. X is 12 − 4."],[6,"X is halfway only if the resistors are equal."]],
+ sol:`<div class="eq">(12 − x)/2 = (x − 0)/4
+24 − 2x = x,  so x = 8 V</div>We never named a current. The unknown is a potential: that is the whole idea of this stage.`},
+{id:"n2",title:"Three branches, one unknown",...threeC([E_(10),R_(2)],[E_(3),R_(3)],[R_(6)]),ask:{vdiff:["T2","B1"]},unit:"V",ans:6,tol:.01,
+ stmt:"Take the bottom wire as 0 V. The branches are 10 V with 2 Ω, 3 V with 3 Ω, and a plain 6 Ω. Find the potential x of the top wire.",
+ hints:["The whole top wire is one point. Add the currents arriving there.","(10 − x)/2 + (3 − x)/3 + (0 − x)/6 = 0.","Multiply by 6: 30 − 3x + 6 − 2x − x = 0."],
+ mist:[[4.333,"You averaged the emfs. Each one counts more if its resistance is small."],[2,"2 A is the current in the first branch."]],
+ sol:`<div class="eq">(10 − x)/2 + (3 − x)/3 + (0 − x)/6 = 0
+36 = 6x,  so x = 6 V</div>Check: 2 A arrives from the 10 V branch; 1 A goes down each of the other two.`},
+{id:"n3",title:"Start from the far end",nodes:{B0:[0,3.2],T0:[0,0],T1:[2.6,0],T2:[5.2,0],T3:[7.8,0],B1:[2.6,3.2],B2:[5.2,3.2],B3:[7.8,3.2]},gnd:"B0",
+ br:[{a:"B0",b:"T0",el:[E_(13,"E = ?")]},{a:"T0",b:"T1",el:[R_(1)]},{a:"T1",b:"B1",el:[R_(1)]},{a:"T1",b:"T2",el:[R_(1)]},{a:"T2",b:"B2",el:[R_(1)]},{a:"T2",b:"T3",el:[R_(1)]},{a:"T3",b:"B3",el:[R_(1)]},{a:"B1",b:"B0"},{a:"B2",b:"B1"},{a:"B3",b:"B2"}],
+ giv:[[6,1,"1 A"]],ask:{},unit:"V",ans:13,tol:.01,
+ stmt:"All six resistors are 1 Ω. The last one, on the far right, carries 1 A. Find the emf E of the cell.",
+ hints:["Do not start at the cell. Start at the far right, where you know the current.","The last upright has 1 V across it, and 1 A also flows in the top resistor before it. So the middle top point is at 2 V.","The middle upright carries 2 A, so 3 A comes along the top: the next point is at 2 + 3 = 5 V. One more step."],
+ mist:[[8,"8 A is the current from the cell. E = 5 + 8 × 1."],[5,"One more section to go."],[6,"The resistors do not all carry 1 A."]],
+ sol:`Go from right to left. Bottom wire = 0.<div class="eq">right point: 1 V
+middle point: 1 + 1 × 1 = 2 V,  its upright carries 2 A
+left point: 2 + 3 × 1 = 5 V,  its upright carries 5 A
+E = 5 + 8 × 1 = 13 V</div>1, 2, 3, 5, 8, 13: the Fibonacci numbers.`},
+/* --- bridges --- */
+{id:"b1",title:"Balance it",...brg(R_(3),R_(6),R_(4),R_(8,"X = ?"),R_(5,"G"),E_(6)),ask:{},unit:"Ω",ans:8,tol:.01,
+ stmt:"The meter G reads zero. The arms are AB = 3 Ω, BC = 6 Ω, AD = 4 Ω. Find X.",
+ hints:["Zero in G means B and D are at the same potential.","So the two paths divide the voltage in the same ratio: 3/6 = 4/X.","X = 4 × 6/3."],
+ mist:[[2,"Upside down: AB/BC = AD/DC."],[7,"Compare ratios, not differences."]],
+ sol:`<div class="eq">AB/BC = AD/DC
+3/6 = 4/X,  so X = 8 Ω</div>`},
+{id:"b2",title:"The resistor that does nothing",...brg(R_(2),R_(4),R_(6),R_(12),R_(10),E_(9)),ask:{br:5},unit:"A",ans:2,tol:.01,
+ stmt:"A 9 V cell feeds this bridge: 2 Ω and 4 Ω on top, 6 Ω and 12 Ω below, 10 Ω across the middle. Find the current from the cell.",
+ hints:["Compare the ratios before you calculate anything.","2/4 = 6/12: balanced. The 10 Ω carries nothing, so take it out.","6 Ω and 18 Ω side by side: 4.5 Ω."],
+ mist:[[1.5,"1.5 A is only the upper path."],[.5,"0.5 A is only the lower path."]],
+ sol:`<div class="eq">2/4 = 6/12, so the 10 Ω is idle
+top: 9/6 = 1.5 A,   bottom: 9/18 = 0.5 A
+cell: 2 A</div>`},
+{id:"b3",title:"A metre bridge",...brg(R_(6),R_(9,"X = ?"),R_(4,"40 cm"),R_(6,"60 cm"),R_(5,"G"),E_(2)),ask:{},unit:"Ω",ans:9,tol:.01,
+ stmt:"In a metre bridge a 6 Ω resistor is in the left gap and X is in the right gap. The meter reads zero when the jockey is 40 cm from the left end. Find X.",
+ hints:["The 1 m wire makes the two lower arms: 40 cm and 60 cm.","The wire is uniform, so resistance goes with length: 6/X = 40/60.","X = 6 × 60/40."],
+ mist:[[4,"Upside down: the longer piece of wire goes with the larger resistance."],[15,"The right-hand piece is 100 − 40 = 60 cm, not 100 cm."]],
+ sol:`<div class="eq">6/X = 40/60
+X = 6 × 60/40 = 9 Ω</div>`},
+{id:"x1",title:"A cube across one edge",...cubeEdge(),ask:{},calc:s=>7/Math.abs(s.I[12]),unit:"Ω",ans:7,tol:.01,
+ stmt:"Twelve resistors of 12 Ω form the edges of a cube. A cell is joined across one edge, between corners 1 and 2. Find the resistance between 1 and 2.",
+ hints:["Points 4 and 8 look the same as seen from 1 and 2, so they share a potential. So do 3 and 5.","Take V₁ = 14 V and V₂ = 0 (any value works; 14 keeps the numbers whole). Swapping 1 with 2 turns 4 into 3 and 7 into 6, so V₃ = 14 − V₄ and V₆ = 14 − V₇.","Junction rule at 4 and at 7: 3V₄ = 14 + V₃ + V₇ and 3V₇ = 2V₄ + V₆."],
+ mist:[[10,"5R/6 is for the body diagonal."],[9,"3R/4 is for a face diagonal."]],
+ sol:`Any voltage will do, so take V₁ = 14 V and V₂ = 0: the numbers stay whole. By symmetry V₈ = V₄ and V₅ = V₃. Swapping the two ends gives V₃ = 14 − V₄ and V₆ = 14 − V₇.<div class="eq">at 4:  3V₄ = 14 + V₃ + V₇,  so 4V₄ = 28 + V₇
+at 7:  3V₇ = 2V₄ + V₆,  so 4V₇ = 14 + 2V₄
+V₄ = 9 V,  V₇ = 8 V</div>Current leaving corner 1 through its three edges:<div class="eq">I = 14/12 + 2 × (14 − 9)/12 = 2 A
+R₁₂ = 14/2 = 7 Ω</div>In general it is 7R/12.`}
+);
+/* thevenin */
+P.push(
+/* --- thevenin --- */
+{id:"h1",title:"A box with two numbers",...loopC([E_(10,"E 10 V"),R_(2,"R 2 Ω")],[],[R_(3,"load 3 Ω")]),ask:{br:0},unit:"A",ans:2,tol:.01,
+ stmt:"A complicated network has been replaced by one cell of 10 V in series with 2 Ω. A 3 Ω load is joined to it. Find the current in the load.",
+ hints:["It is now just one loop.","The load and the 2 Ω are in series.","I = 10/(2 + 3)."],
+ mist:[[3.333,"The 2 Ω of the network is also in the loop."],[5,"The 3 Ω load is also in the loop."]],
+ sol:`<div class="eq">I = 10/(2 + 3) = 2 A</div>That is why Thevenin's theorem is worth learning: once you have the two numbers, any load is a one-line problem.`},
+{id:"h2",title:"Find the open voltage",nodes:{T0:[0,0],A:[3.2,0],a1:[5,0],B0:[0,3.2],B:[3.2,3.2],b1:[5,3.2]},gnd:"B",br:[{a:"B0",b:"T0",el:[E_(20)]},{a:"T0",b:"A",el:[R_(4)]},{a:"A",b:"B",el:[R_(6)]},{a:"B",b:"B0"},{a:"A",b:"a1"},{a:"B",b:"b1"}],ask:{vdiff:["A","B"]},unit:"V",ans:12,tol:.01,
+ stmt:"A 20 V cell feeds 4 Ω and 6 Ω in series. Nothing is joined to the two open wires at A and B. Find the voltage between A and B (this is E<sub>th</sub>).",
+ hints:["The open wires carry no current, so ignore them.","One loop: I = 20/(4 + 6) = 2 A.","AB is across the 6 Ω."],
+ mist:[[20,"Some of the 20 V is lost in the 4 Ω."],[8,"8 V is lost in the 4 Ω. AB is across the 6 Ω."]],
+ sol:`<div class="eq">I = 20/10 = 2 A
+E_th = 2 × 6 = 12 V</div>And with the cell replaced by a wire, R_th = 4 ∥ 6 = 2.4 Ω.`},
+{id:"h3",title:"The whole method",...threeC([E_(18),R_(6)],[R_(3)],[R_(4,"4 Ω")]),ask:{br:4},abs:true,unit:"A",ans:1,tol:.01,
+ stmt:"An 18 V cell with 6 Ω has a 3 Ω across it. A 4 Ω load is then added on the right. Find the current in the load.",
+ hints:["Take the load out. What is the voltage across the 3 Ω?","E_th = 18 × 3/9 = 6 V. Now replace the cell by a wire to get R_th.","R_th = 6 ∥ 3 = 2 Ω. Put the load back: 6/(2 + 4)."],
+ mist:[[1.5,"You left out R_th: 6/(2 + 4), not 6/4."],[2,"2 A flows in the 6 Ω with the load removed."]],
+ sol:`<div class="eq">load out: E_th = 18 × 3/(6 + 3) = 6 V
+cell shorted: R_th = 6 ∥ 3 = 2 Ω
+load back: I = 6/(2 + 4) = 1 A</div>`},
+{id:"h4",title:"The load that gets the most power",...threeC([E_(24),R_(6)],[R_(3)],[R_(2,"R")]),ask:{},calc:s=>s.I[4]*s.I[4]*2,unit:"W",ans:8,tol:.01,
+ stmt:"A 24 V cell with 6 Ω has a 3 Ω across it. The load R, on the right, can be changed. What is the greatest power the load can receive?",
+ hints:["Replace everything except the load by E_th and R_th.","E_th = 24 × 3/9 = 8 V and R_th = 6 ∥ 3 = 2 Ω. The load takes most power when R = R_th.","I = 8/(2 + 2) = 2 A and P = I²R."],
+ mist:[[32,"8²/2 would need the whole 8 V across the load. Half is lost in R_th."],[16,"16 W is the total. Half of it is lost in R_th."],[2,"2 is the best R in Ω (and the current in A). The question asks for power."]],
+ sol:`<div class="eq">E_th = 8 V,  R_th = 2 Ω
+best load: R = R_th = 2 Ω
+I = 8/4 = 2 A,  P = 2² × 2 = 8 W</div>In one step: P = E_th²/(4 R_th) = 64/8 = 8 W.`}
+);
+/* guided circuits */
+MP.push(
+{id:"J0",title:"Two junctions",stmt:"5 A comes in at P, and 2 A leaves downwards. At Q, 1 A comes in from below. Find the current from P to Q and the current leaving Q.",
+ c:{nodes:{e1:[0,0],P:[2.2,0],Q:[5,0],e2:[2.2,2.2],e3:[5,2.2],e4:[7.2,0]},gnd:"P",br:[{a:"e1",b:"P"},{a:"P",b:"e2"},{a:"P",b:"Q"},{a:"e3",b:"Q"},{a:"Q",b:"e4"}]},sol:""},
+{id:"J1",title:"A triangle of wires",stmt:"6 A enters at A. AB carries 4 A. Another 1 A enters at B. Find the currents in AC and BC and the current leaving at C.",
+ c:{nodes:{eA:[-1.8,0],A:[0,0],B:[4,0],eB:[5.8,0],C:[2,2.8],eC:[2,4.6]},gnd:"A",br:[{a:"eA",b:"A"},{a:"A",b:"B"},{a:"A",b:"C"},{a:"eB",b:"B"},{a:"B",b:"C"},{a:"C",b:"eC"}]},sol:""},
+{id:"L0",title:"One cell, two resistors",stmt:"A 6 V cell drives current through 1 Ω and 2 Ω. Find the current.",c:loopC([E_(6)],[R_(1)],[R_(2)]),sol:""},
+{id:"V0",title:"Walk along a branch",stmt:"This branch is part of a bigger circuit. 2 A flows through it from A to B. Find V<sub>A</sub> − V<sub>B</sub>.",
+ c:{nodes:{A:[0,0],B:[5.6,0]},gnd:"B",br:[{a:"A",b:"B",el:[R_(3),E_(5),R_(2)]}]},sol:""},
+{id:"V9",title:"Another branch",stmt:"A is at 30 V. 3 A flows from A to B through 2 Ω, a 10 V cell and 1 Ω. Find the potential of B.",
+ c:{nodes:{A:[0,0],B:[5.6,0]},gnd:"B",br:[{a:"A",b:"B",el:[R_(2),E_(-10),R_(1)]}]},sol:""},
+{id:"D0",title:"Two cells feeding one resistor",stmt:"A 16 V cell with 2 Ω and a 15 V cell with 3 Ω both feed the 4 Ω in the middle. Find all three currents.",c:threeC([E_(16),R_(2)],[R_(4)],[E_(15),R_(3)]),sol:""},
+{id:"D1",title:"A strong cell and a weak one",stmt:"A 9 V cell with 1 Ω and a 4 V cell with 2 Ω are joined to the 3 Ω in the middle. Find the two cell currents.",c:threeC([E_(9),R_(1)],[R_(3)],[E_(4),R_(2)]),sol:""},
+{id:"NW",title:"One unknown potential",stmt:"The branches are 12 V with 2 Ω, 6 V with 2 Ω, and a plain 8 Ω. Find the current in the 12 V branch.",c:threeC([E_(12),R_(2)],[E_(6),R_(2)],[R_(8)]),sol:""},
+{id:"BW",title:"A balanced bridge",stmt:"A 6 V cell feeds a bridge: 1 Ω and 2 Ω on top, 2 Ω and 4 Ω below, 7 Ω across the middle. Find the current from the cell.",c:brg(R_(1),R_(2),R_(2),R_(4),R_(7),E_(6)),sol:""},
+{id:"TH",title:"Replace the network by one cell",stmt:"A 12 V cell with 3 Ω has a 6 Ω across it. A 2 Ω load is joined on the right. Find the current in the load.",c:threeC([E_(12),R_(3)],[R_(6)],[R_(2,"2 Ω")]),sol:""}
+);
+Object.assign(G,{
+J0:{steps:[
+ {t:"Look at P first",hl:{br:[0,1,2],n:["P"]},ar:[[0,1,"5 A"],[1,1,"2 A"],[2,1,"?"]],h:String.raw`<p>Three wires meet at \(P\). 5 A comes in. 2 A goes out downwards. The rest must go out towards \(Q\).</p>`,rule:String.raw`Junction rule: current in \(=\) current out.`,
+  why:["Why can't some current just stay at P?","Current is moving charge. If more came in than went out, charge would pile up at P without end. In a steady circuit that does not happen."]},
+ {t:"Write in = out at P",hl:{br:[0,1,2],n:["P"]},ar:[[0,1,"5 A"],[1,1,"2 A"],[2,1,"3 A"]],h:String.raw`\[5=2+I_{PQ}\quad\Rightarrow\quad I_{PQ}=3\ \text{A}\]`},
+ {t:"Now Q",hl:{br:[2,3,4],n:["Q"]},ar:[[2,1,"3 A"],[3,1,"1 A"],[4,1,"4 A"]],h:String.raw`<p>At \(Q\), 3 A arrives from \(P\) and 1 A arrives from below. Both go out together:</p>\[3+1=I\quad\Rightarrow\quad I=4\ \text{A}\]`},
+ {t:"Check the whole thing",hl:{br:[0,1,3,4]},ar:[[0,1,"5 A"],[1,1,"2 A"],[3,1,"1 A"],[4,1,"4 A"]],h:String.raw`<p>Look only at the four outside wires. In: \(5+1=6\) A. Out: \(2+4=6\) A. ✓</p><p class="ans">Answer: 3 A from \(P\) to \(Q\), and 4 A leaving \(Q\).</p>`}]},
+J1:{steps:[
+ {t:"What we know",hl:{br:[0,1,3]},ar:[[0,1,"6 A"],[1,1,"4 A"],[3,1,"1 A"]],h:String.raw`<p>Three currents are given. Start at the junction with only one unknown wire. That is \(A\).</p>`},
+ {t:"Junction A — yours",hl:{br:[0,1,2],n:["A"]},ar0:[[0,1,"6 A"],[1,1,"4 A"]],ar:[[0,1,"6 A"],[1,1,"4 A"],[2,1,"2 A"]],in:{p:"Current from A to C (A)",ans:2,tol:.01,u:"A"},h:String.raw`<p>6 A comes in and 4 A goes to \(B\).</p>`,rev:String.raw`\[6=4+I_{AC}\quad\Rightarrow\quad I_{AC}=2\ \text{A}\]`},
+ {t:"Junction B — yours",hl:{br:[1,3,4],n:["B"]},ar0:[[1,1,"4 A"],[3,1,"1 A"]],ar:[[1,1,"4 A"],[3,1,"1 A"],[4,1,"5 A"]],in:{p:"Current from B to C (A)",ans:5,tol:.01,u:"A"},h:String.raw`<p>Two currents come in at \(B\). One wire takes them away.</p>`,rev:String.raw`\[4+1=I_{BC}\quad\Rightarrow\quad I_{BC}=5\ \text{A}\]`},
+ {t:"Junction C — yours",hl:{br:[2,4,5],n:["C"]},ar0:[[2,1,"2 A"],[4,1,"5 A"]],ar:[[2,1,"2 A"],[4,1,"5 A"],[5,1,"7 A"]],in:{p:"Current leaving at C (A)",ans:7,tol:.01,u:"A"},h:String.raw`<p>Add what arrives.</p>`,rev:String.raw`\[2+5=7\ \text{A}\]<p>Check with the outside wires only: \(6+1=7\). ✓</p>`}]},
+L0:{steps:[
+ {t:"One path, one current",hl:{br:[0,1,2,3]},ar:[[1,1,"I"],[2,1,"I"]],h:String.raw`<p>There are no junctions, so the same current \(I\) flows everywhere. It leaves the \(+\) plate (the long line) and goes clockwise.</p>`},
+ {t:"Walk round the loop",hl:{br:[0,1,2,3],n:["D"]},ar:[[1,1,"I"],[2,1,"I"]],rule:String.raw`Loop rule: all the ups and downs round a loop add to zero.`,h:String.raw`<p>Start at \(D\) and walk clockwise. The cell lifts you 6 V. Each resistor takes you down by \(I\times R\). Then you are back at \(D\):</p>\[+6-1\,I-2\,I=0\]`,
+  why:["Why must it add to zero?","Think of a walk in the hills. If you come back to the place you started from, you have gone up exactly as much as you came down."]},
+ {t:"Solve",hl:{br:[0,1,2,3]},ar:[[1,1,"2 A"],[2,1,"2 A"]],h:String.raw`\[3I=6\quad\Rightarrow\quad I=2\ \text{A}\]`},
+ {t:"Check",hl:{br:[1,2]},ar:[[1,1,"2 A"],[2,1,"2 A"]],h:String.raw`<p>The 1 Ω loses \(2\times1=2\) V and the 2 Ω loses \(2\times2=4\) V. Together 6 V, just what the cell gave. ✓</p><p class="ans">Answer: 2 A, clockwise.</p>`}]},
+V0:{steps:[
+ {t:"Decide which way to walk",hl:{n:["A","B"]},ar:[[0,1,"2 A"]],h:String.raw`<p>Start at \(A\), finish at \(B\). Write down each change of potential on the way.</p>`},
+ {t:"Resistors",rule:String.raw`Along the current: \(-IR\). Against the current: \(+IR\).`,hl:{br:[0]},ar:[[0,1,"2 A"]],h:String.raw`<p>We walk along the current, so both resistors take us down:</p>\[-2\times3=-6\ \text{V},\qquad-2\times2=-4\ \text{V}\]`,
+  why:["Why does the potential fall along the current?","Current in a resistor flows from high to low potential, as water flows downhill. Walk with it and you go down."]},
+ {t:"The cell",rule:String.raw`\(-\) plate to \(+\) plate: \(+E\). \(+\) plate to \(-\) plate: \(-E\).`,hl:{br:[0]},ar:[[0,1,"2 A"]],h:String.raw`<p>We meet the short \(-\) plate first and come out at the long \(+\) plate, so we go up 5 V. The direction of the current does not matter here.</p>`},
+ {t:"Add them up",hl:{n:["A","B"]},ar:[[0,1,"2 A"]],h:String.raw`\[V_A-6+5-4=V_B\quad\Rightarrow\quad V_A-V_B=5\ \text{V}\]<p class="ans">Answer: \(A\) is 5 V above \(B\).</p>`}]},
+V9:{steps:[
+ {t:"The 2 Ω — yours",hl:{br:[0]},ar0:[[0,1,"3 A"]],ar:[[0,1,"3 A"]],in:{p:String.raw`How many volts are lost in the 2 Ω?`,ans:6,tol:.01,u:"V"},h:String.raw`<p>Walk from \(A\) to \(B\), along the current.</p>`,rev:String.raw`\[IR=3\times2=6\ \text{V, a drop}\]`},
+ {t:"The cell — yours",hl:{br:[0]},ar0:[[0,1,"3 A"]],ar:[[0,1,"3 A"]],in:{p:String.raw`Change of potential across the cell, with its sign (V)`,ans:-10,tol:.01,u:"V"},h:String.raw`<p>Which plate do you meet first?</p>`,rev:String.raw`<p>The long \(+\) plate comes first, so you go down: \(-10\) V.</p>`},
+ {t:"Potential of B — yours",hl:{n:["A","B"]},ar0:[[0,1,"3 A"]],ar:[[0,1,"3 A"]],in:{p:String.raw`\(V_B\) (V)`,ans:11,tol:.01,u:"V"},h:String.raw`<p>Start from 30 V. Do not forget the last 1 Ω.</p>`,rev:String.raw`\[V_B=30-6-10-3=11\ \text{V}\]`}]},
+D0:{steps:[
+ {t:"Name the currents",hl:{br:[0,3,4],n:["T2"]},ar:[[0,1,"I₁"],[4,1,"I₂"],[3,-1,"I₁+I₂"]],rule:"Use the junction rule while you label. Then you need fewer letters.",h:String.raw`<p>Let \(I_1\) come up through the 16 V cell and \(I_2\) through the 15 V cell. They meet at the top and go down the 4 Ω together: \(I_1+I_2\).</p>`},
+ {t:"Left loop",hl:{br:[0,1,3,5]},ar:[[0,1,"I₁"],[3,-1,"I₁+I₂"]],rule:"One loop rule for each window in the circuit.",h:String.raw`<p>Go up the left side and down the middle:</p>\[+16-2I_1-4(I_1+I_2)=0\]\[6I_1+4I_2=16\]`},
+ {t:"Right loop",hl:{br:[4,2,3,6]},ar:[[4,1,"I₂"],[3,-1,"I₁+I₂"]],h:String.raw`<p>Go up the right side and down the middle:</p>\[+15-3I_2-4(I_1+I_2)=0\]\[4I_1+7I_2=15\]`,
+  why:["Why not use the big outer loop as well?","It is just one loop equation minus the other. It would tell you nothing new. Two windows, two equations."]},
+ {t:"Solve the pair",hl:{br:[0,3,4]},ar:[[0,1,"2 A"],[4,1,"1 A"],[3,-1,"3 A"]],h:String.raw`<p>From the first, \(I_2=4-1.5I_1\). Put that in the second:</p>\[4I_1+28-10.5I_1=15\ \Rightarrow\ I_1=2\ \text{A}\]\[I_2=4-3=1\ \text{A}\]`},
+ {t:"Check",hl:{br:[0,3,4]},ar:[[0,1,"2 A"],[4,1,"1 A"],[3,-1,"3 A"]],h:String.raw`<p>The 4 Ω has \(3\times4=12\) V. Left branch: \(16-2\times2=12\) V. Right branch: \(15-3\times1=12\) V. All agree. ✓</p><p class="ans">Answer: 2 A, 1 A, and 3 A in the 4 Ω.</p>`}]},
+D1:{steps:[
+ {t:"Name the currents",hl:{br:[0,3,4]},ar:[[0,1,"I₁"],[4,1,"I₂"],[3,-1,"I₁+I₂"]],h:String.raw`<p>Same labels as before: \(I_1\) up the left, \(I_2\) up the right, both down the middle.</p>`},
+ {t:"Left loop",hl:{br:[0,1,3,5]},ar:[[0,1,"I₁"],[3,-1,"I₁+I₂"]],h:String.raw`\[+9-1I_1-3(I_1+I_2)=0\ \Rightarrow\ 4I_1+3I_2=9\]`},
+ {t:"Right loop — write it first",hl:{br:[4,2,3,6]},ar:[[4,1,"I₂"],[3,-1,"I₁+I₂"]],self:String.raw`\[+4-2I_2-3(I_1+I_2)=0\ \Rightarrow\ 3I_1+5I_2=4\]`,h:String.raw`<p>Write the equation for the right loop on paper, then compare.</p>`},
+ {t:"I₁ — yours",hl:{br:[0]},in:{p:String.raw`\(I_1\) (A)`,ans:3,tol:.01,u:"A"},ar0:[[0,1,"I₁"],[4,1,"I₂"]],ar:[[0,1,"3 A"]],h:String.raw`<p>Solve the two equations. Multiply the first by 5 and the second by 3, then subtract.</p>`,rev:String.raw`\[20I_1-9I_1=45-12\ \Rightarrow\ I_1=3\ \text{A}\]`},
+ {t:"I₂ — yours",hl:{br:[4]},in:{p:String.raw`\(I_2\), with its sign (A)`,ans:-1,tol:.01,u:"A"},ar0:[[4,1,"I₂"]],ar:[[0,1,"3 A"],[4,-1,"1 A"],[3,-1,"2 A"]],h:String.raw`<p>Put \(I_1=3\) into \(4I_1+3I_2=9\).</p>`,rev:String.raw`\[I_2=-1\ \text{A}\]<p>The minus sign means 1 A really flows <b>down</b>, into the \(+\) plate of the 4 V cell. The strong cell is charging the weak one.</p>`}]},
+NW:{steps:[
+ {t:"Call one wire zero",hl:{br:[5,6]},h:String.raw`<p>Take the whole bottom wire as 0 V. The whole top wire is one point too. Call its potential \(x\). That is the only unknown.</p>`,
+  why:["How is this better than currents?","There are three currents but only one unknown potential. One equation instead of two."]},
+ {t:"Write each current with x",hl:{br:[0,3,4]},rule:String.raw`Current towards a point \(=\dfrac{V_\text{far}-V_\text{point}}{R}\)`,h:String.raw`<p>In the first branch the cell lifts 0 V to 12 V, then 2 Ω leads to \(x\). The others work the same way:</p>\[\frac{12-x}{2},\qquad\frac{6-x}{2},\qquad\frac{0-x}{8}\]`},
+ {t:"Junction rule at the top",hl:{br:[0,3,4],n:["T2"]},h:String.raw`<p>The currents arriving add to zero:</p>\[\frac{12-x}{2}+\frac{6-x}{2}+\frac{0-x}{8}=0\]<p>Multiply by 8: \(48-4x+24-4x-x=0\).</p>`},
+ {t:"Solve",hl:{n:["T2"]},h:String.raw`\[9x=72\quad\Rightarrow\quad x=8\ \text{V}\]`},
+ {t:"Now any current is easy",hl:{br:[0,3,4]},ar:[[0,1,"2 A"],[3,-1,"1 A"],[4,-1,"1 A"]],h:String.raw`\[\frac{12-8}{2}=2\ \text{A},\qquad\frac{6-8}{2}=-1\ \text{A},\qquad\frac{0-8}{8}=-1\ \text{A}\]<p>2 A arrives and 1 + 1 A leaves. ✓</p><p class="ans">Answer: 2 A, upwards.</p>`}]},
+BW:{steps:[
+ {t:"Compare the two paths",hl:{br:[0,1,2,3]},rule:String.raw`Balanced when \(\dfrac{AB}{BC}=\dfrac{AD}{DC}\)`,h:String.raw`<p>Top: 1 Ω then 2 Ω. Bottom: 2 Ω then 4 Ω.</p>\[\frac12=\frac24\]<p>The ratios are equal, so the bridge is balanced.</p>`},
+ {t:"What balanced means",hl:{n:["B","D"]},h:String.raw`<p>On both paths, one third of the voltage is lost before the middle. So \(B\) and \(D\) are at the same potential: 4 V each.</p>`},
+ {t:"The middle resistor is idle",hl:{br:[4]},h:String.raw`<p>With no potential difference across it, the 7 Ω carries no current. Cross it out.</p>`,
+  why:["Would a 700 Ω there change the answer?","No. With no voltage across it, it carries nothing whatever its size."]},
+ {t:"Two simple paths",hl:{br:[0,1,2,3,5]},ar:[[0,1,"2 A"],[2,1,"1 A"],[5,1,"3 A"]],h:String.raw`\[I_\text{top}=\frac{6}{1+2}=2\ \text{A},\qquad I_\text{bottom}=\frac{6}{2+4}=1\ \text{A}\]<p class="ans">Answer: \(2+1=3\) A from the cell.</p>`}]},
+TH:{steps:[
+ {t:"Take the load out",hl:{br:[0,1,3,5]},h:String.raw`<p>We only care about the 2 Ω load. Remove it and look at what is left: one simple loop of 12 V, 3 Ω and 6 Ω.</p>`},
+ {t:"First number: the open voltage",hl:{br:[0,1,3,5]},ar:[[0,1,"4/3 A"]],rule:String.raw`\(E_\text{th}\): the voltage across the gap where the load was.`,h:String.raw`\[I=\frac{12}{3+6}=\frac43\ \text{A},\qquad E_\text{th}=\frac43\times6=8\ \text{V}\]`},
+ {t:"Second number: the resistance",hl:{br:[0,1,3,5]},rule:String.raw`\(R_\text{th}\): the resistance seen from the gap, with every cell replaced by a wire.`,h:String.raw`<p>With the cell replaced by a wire, 3 Ω and 6 Ω are side by side:</p>\[R_\text{th}=\frac{3\times6}{3+6}=2\ \Omega\]`},
+ {t:"Put the load back",hl:{br:[4]},ar:[[4,-1,"2 A"]],h:String.raw`<p>The whole network now acts like one 8 V cell with 2 Ω:</p>\[I=\frac{8}{2+2}=2\ \text{A}\]<p class="ans">Answer: 2 A in the load.</p>`}]}
+});
+/* two old examples become "try one, with help" */
+Object.assign(G.p2.steps[2],{t:"Solve — yours",ar0:[[1,1,"I"],[3,1,"I"],[5,1,"I"]],in:{p:String.raw`\(I\) (A)`,ans:.5,tol:.005,u:"A"},rev:G.p2.steps[2].h,h:"<p>Collect the volts on one side and the ohms on the other.</p>"});
+Object.assign(G.N1.steps[2],{t:"Solve — yours",in:{p:String.raw`\(x\) (V)`,ans:10,tol:.01,u:"V"},rev:G.N1.steps[2].h,h:"<p>Multiply the whole equation by 60, then collect the \\(x\\) terms.</p>"});
+Object.assign(G.N1.steps[3],{t:"The current in the 10 Ω — yours",in:{p:"Current from a to f (A)",ans:1,tol:.01,u:"A"},rev:G.N1.steps[3].h,h:"<p>You know both ends of the 10 Ω now.</p>"});
+P.find(p=>p.id==="p3").stmt="E₁ = 12 V and E₂ = 4 V (each with 1 Ω inside) face each other in a loop with 5 Ω, 5 Ω and 4 Ω. You found I = 0.5 A clockwise in “Try one, with help”. A voltmeter is put across E₂ together with its r₂. What does it read?";
+const MH={
+K1:["Each rail is a plain wire, so each rail is one point.","Bottom rail 0 V. The bare 10 V cell holds the top rail at +10 V. Now find the current in each branch alone.","40 A goes down the first branch; 15 A and 20 A come up the other two. Balance the top rail."],
+V1:["The middle branch is an ideal cell with no resistance. So each loop can be solved alone.","Left loop: 2 + 4 = 6I. Right loop: the 6 V and 4 V cells push the same way through 6 Ω.","I = 1 A and I₁ = −5/3 A. Walk F → A → B → C."],
+V2:["Two junctions, three branches: one junction rule and two loop rules.","Or take d as 0 V and call a x. Then the 45 V branch brings (45 − x)/41.","(45 − x)/41 + (−80 − x)/21 + (0 − x)/30 = 0."],
+M2:["Label two currents and let the junction rule give the third.","5i₁ − 2i₂ = 1 and −2i₁ + 6i₂ = 2.","The diagonal carries i₁ − i₂."],
+W2:["10/5 is not equal to 5/10, so the bridge is not balanced.","Take b as 0 V and a as 7 V. Write the junction rule at c and at d.","At c: (7 − x)/10 + (y − x)/5 = x/5. At d: (7 − y)/5 + (x − y)/5 = y/10."],
+S3:["The three edges leaving corner 1 all look alike. How does the current share?","I/3 in each of the first three edges, then I/6 in each of the next six, then I/3 again.","Walk any path from 1 to 6: V = IR/3 + IR/6 + IR/3."]};
+MP.forEach(m=>{if(MH[m.id])m.hints=MH[m.id]});
+const LVN=["","Warm-up","Board level","JEE Main","JEE Advanced"];
+const LV={j1:1,j2:1,j3:2,j4:2,j5:3,j6:3,g1:4,l1:1,l2:1,l3:2,l4:2,l5:2,p3:3,l6:3,l7:3,l8:3,v1:1,v2:1,v3:2,v4:3,V1:3,t1:1,t2:2,t4:2,p5:3,t3:3,t5:3,pM:3,V2:3,n1:1,n2:2,p13:3,K1:3,p12:3,p11:3,p7:3,n3:3,pA:4,b1:1,b3:2,b2:2,p10:3,W2:3,p9:3,S3:4,x1:4,h1:1,h2:2,h3:2,h4:3,p14:4};
 const STAGES=[
- {t:"Junction rule",s:"Charge in = charge out",nx:"The junction rule says how currents split at a point. The loop rule, next, says how big they are.",worked:"K2",faded:"K1",solo:["p13"]},
- {t:"One loop",s:"Walk round, add the changes",nx:"With more than one loop you need one loop equation for each independent loop, and the junction rule to link them.",worked:"p2",faded:"P1",solo:["p3","V1","p4"]},
- {t:"Two loops",s:"Label with KCL, one KVL per mesh",nx:"Instead of unknown currents, you can take unknown potentials at a few junctions. Often that means fewer equations.",worked:"M2",faded:"Me1",solo:["pM","p5","V2","p6","Me2"]},
- {t:"Node potentials",s:"Unknown voltages, KCL at nodes",nx:"Some circuits need almost no equations, once you spot a balanced bridge or a mirror symmetry.",worked:"N1",faded:"N3",solo:["p7","N2","pN","p11","p12"]},
- {t:"Bridges and symmetry",s:"Balance, mirrors, V/2",nx:"When only one branch matters, Thevenin's theorem and superposition save the most work.",worked:"W1",faded:"S1",solo:["W2","p9","S3","p10","pA"]},
- {t:"Thevenin and superposition",s:"Shortcuts for one branch",worked:"T2",faded:"T1",solo:["p14"]}];
+ {t:"Junction rule",s:"What comes in must go out",pl:0,nx:"The junction rule tells you how current splits. The loop rule, next, tells you how big it is.",worked:"J0",faded:"J1",solo:["j1","j2","j3","j4","j5","j6","g1"]},
+ {t:"One loop",s:"Walk round; the ups and downs cancel",pl:1,nx:"You can stop the walk halfway round. That gives the potential difference between any two points.",worked:"L0",faded:"p2",solo:["l1","l2","l3","l4","l5","p3","l6","l7","l8"]},
+ {t:"Potential between two points",s:"Walk from one point to the other",pl:2,nx:"Now put the two rules together, in circuits with more than one loop.",worked:"V0",faded:"V9",extra:["P1"],solo:["v1","v2","v3","v4","V1"]},
+ {t:"Two loops",s:"One junction rule, one loop rule per window",nx:"Instead of unknown currents you can use unknown potentials. Often that means fewer equations.",worked:"D0",faded:"D1",extra:["M2","Me1"],solo:["t1","t2","t4","p5","t3","t5","pM","V2"]},
+ {t:"Node potentials",s:"Unknown voltages instead of unknown currents",pl:3,nx:"Some circuits need almost no equations, once you spot a balanced bridge or a mirror symmetry.",worked:"NW",faded:"N1",extra:["N3","K2"],solo:["n1","n2","p13","K1","p12","p11","p7","n3","pA"]},
+ {t:"Bridges and symmetry",s:"Spot what carries no current",pl:4,nx:"When only one branch matters, Thevenin's theorem and superposition save the most work.",worked:"BW",faded:"S1",extra:["W1"],solo:["b1","b2","b3","p10","W2","p9","S3","x1"]},
+ {t:"Thevenin and superposition",s:"Shortcuts for one branch",pl:5,worked:"TH",faded:"T1",extra:["T2"],solo:["h1","h2","h3","h4","p14"]}];
 const RW={
 0:{img:"img/fusebox.jpg",t:"A car's fuse box: one feed, many branches",
  why:String.raw`<p>The battery cable feeds one metal bar; each fuse leads off it to one circuit — lamps, wipers, fan. Charge cannot pile up on the bar, so the junction rule holds there:</p>\[I_\text{feed}=I_1+I_2+I_3+\dots\]<p>That is why the fuse on the feed is rated far higher (the 50 A ones) than the fuses on single branches: it carries the sum of everything after it.</p>`,
- recall:["The junction rule, used at B",{part:"worked",step:3}],cr:["Shixart1985","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Close_view_of_a_car_fuse_box_showing_various_fuses_and_wires_in_a_vehicle%27s_engine_compartment.jpg"]},
-3:{img:"img/jumpstart.jpg",t:"Jump-starting a car: two batteries in parallel",
+ recall:["The junction rule, used at P",{part:"worked",step:0}],cr:["Shixart1985","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Close_view_of_a_car_fuse_box_showing_various_fuses_and_wires_in_a_vehicle%27s_engine_compartment.jpg"]},
+4:{img:"img/jumpstart.jpg",t:"Jump-starting a car: two batteries in parallel",
  why:String.raw`<p>The cables join \(+\) to \(+\) and \(-\) to \(-\), so both batteries hang between the same two nodes. One unknown potential \(V\) and KCL at that node (Millman) give</p>\[V=\frac{E_1/r_1+E_2/r_2}{1/r_1+1/r_2}\]<p>The flat battery has the lower emf, so \(V\) sits above it: current is pushed <i>into</i> its \(+\) terminal (it charges), while the good battery supplies both it and the starter motor.</p>`,
- recall:["KCL at an unknown node",{part:"worked",step:1}],cr:["Mobiletireservicegta","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Battery-boost-whitby.jpg"]},
-4:{img:"img/meterbridge.jpg",t:"A metre bridge: Wheatstone's bridge on a ruler",
+ recall:["The junction rule at an unknown point",{part:"worked",step:2}],cr:["Mobiletireservicegta","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Battery-boost-whitby.jpg"]},
+5:{img:"img/meterbridge.jpg",t:"A metre bridge: Wheatstone's bridge on a ruler",
  why:String.raw`<p>The two lower arms of the bridge are the two parts of one uniform wire, \(l\) and \(100-l\) cm long, so their resistances are in the ratio of their lengths. Slide the jockey until the galvanometer reads zero; then no current crosses the middle and the balance condition gives</p>\[\frac{R}{X}=\frac{l}{100-l}\quad\Rightarrow\quad X=R\,\frac{100-l}{l}\]<p>A null reading needs no calibrated meter — only a ruler.</p>`,
  recall:["The balance condition",{part:"worked",step:0}],cr:["Jeremyida002","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Meter_bridge_001.jpg"]}};
 
@@ -651,6 +1007,7 @@ try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catc
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const fmt=(v,d=3)=>{const r=+(+v).toFixed(d);return (Math.abs(r)<1e-9?0:r).toString()};
+if(S.lad!==2){S.at=null;S.lad=2}
 let V=S.at||{st:0,part:"intro",k:0,step:0};let rwOpen=false,tw=false,showSol=false,msg=null,whyOpen=false,selfOpen=false;
 
 /* ---------- maths ---------- */
@@ -660,25 +1017,26 @@ function K(html){return html.replace(/\\\[([\s\S]+?)\\\]/g,(_,t)=>`<div class="d
 const SUBS="₀₁₂₃₄₅₆₇₈₉";const subn=s=>[...s].map(c=>SUBS.indexOf(c)).join("");
 function eqLine(l){let s=l.trim();if(!s)return "";
  s=s.replace(/[\\{}%&#$]/g,m=>"\\"+m);
- s=s.replace(/(\d)\s*(mA|V|A|W|J|s)(?![A-Za-z])/g,"$1\\,\\mathrm{$2}").replace(/(\d)\s*Ω/g,"$1\\,\\Omega");
+ s=s.replace(/\s{2,}/g,"\\quad ");
+ s=s.replace(/(\d)\s*(mA|V|A|W|J|s)(?![A-Za-z₀-₉_])/g,"$1\\,\\mathrm{$2}").replace(/(\d)\s*Ω/g,"$1\\,\\Omega");
  s=s.replace(/([A-Za-zε])([₀-₉]+)/g,(m,a,b)=>a+"_{"+subn(b)+"}").replace(/_([A-Za-z0-9]+)/g,"_{$1}");
  const MAP={"−":"-","×":"\\times ","·":"\\cdot ","∥":"\\parallel ","⇒":"\\Rightarrow ","→":"\\to ","←":"\\leftarrow ","≈":"\\approx ","Σ":"\\Sigma ","ε":"\\varepsilon ","Ω":"\\Omega ","≠":"\\neq ","²":"^2","³":"^3","√":"\\sqrt ","∝":"\\propto ","≤":"\\le ","≥":"\\ge ","…":"\\dots ","Δ":"\\Delta ","—":"\\text{—}","–":"-","’":"'","μ":"\\mu ","π":"\\pi ","θ":"\\theta ","∞":"\\infty ","½":"\\tfrac12 "};
  s=s.replace(/[−×·∥⇒→←≈Σε≠²³√∝≤≥…Δ—–’μπθ∞½]|Ω(?![}])/g,m=>MAP[m]||m);
- s=s.replace(/(?<![\\A-Za-z{])([A-Za-z]{2,}(?:[ ,:;'()\-]*[A-Za-z]{2,})*)/g,(m,w,o,str)=>"\\text{"+w+"}"+(/[A-Za-z0-9(]/.test(str[o+m.length]||"")?"\\ ":""));
- s=s.replace(/\s{2,}/g,"\\quad ");
+ s=s.replace(/((?<! ) )?(?<![\\A-Za-z{])([A-Za-z]{2,}(?:[ ,:;'()\-]*[A-Za-z]{2,})*)( (?! ))?/g,(m,a,w,b)=>"\\text{"+(a||"")+w+(b||"")+"}");
  return km(s,false)}
 function T(html){if(!html)return "";
  html=html.replace(/<div class="eq">([\s\S]*?)<\/div>/g,(_,b)=>`<div class="eqk">${b.replace(/<[^>]+>/g,"").split("\n").flatMap(l=>l.split(/\s{3,}/).reduce((a,c)=>{if(/^\(\d+\)$/.test(c.trim())&&a.length)a[a.length-1]+="  "+c;else a.push(c);return a},[])).filter(l=>l.trim()).map(l=>`<div>${eqLine(l)}</div>`).join("")}</div>`);
  html=html.replace(/([A-Za-zε])<sub>([^<]+)<\/sub>/g,(m,a,b)=>km(a+"_{"+(b.length>1&&/^[a-z]+$/.test(b)&&b!=="ab"?"\\text{"+b+"}":b)+"}"));
  const parts=html.split(/(<[^>]+>|<span class="katex[\s\S]*?<\/span><\/span><\/span>)/);
- return parts.map(p=>p.startsWith("<")?p:p.replace(/([A-Za-zεr])([₀-₉]+)/g,(m,a,b)=>km((a==="ε"?"\\varepsilon":a)+"_{"+subn(b)+"}"))).join("")}
+ return parts.map(p=>p.startsWith("<")?p:p.replace(/(^|[^A-Za-z])([A-Zε])_([A-Za-z]{1,2}|[0-9]+)(?![A-Za-z0-9])/g,(m,z,a,b)=>z+km((a==="ε"?"\\varepsilon":a)+"_{"+(b.length>1?"\\text{"+b+"}":b)+"}")).replace(/([A-Za-zεr])([₀-₉]+)/g,(m,a,b)=>km((a==="ε"?"\\varepsilon":a)+"_{"+subn(b)+"}"))).join("")}
 
 /* ---------- items ---------- */
 const PM=id=>P.find(p=>p.id===id),MM=id=>MP.find(m=>m.id===id);
 function circ(id){const p=PM(id);return p?(tw?twistCirc(p):p):MM(id).c}
 function isDone(id){return PM(id)?!!S.solved[id]:!!S.mp[id]}
 function titleOf(id){return (PM(id)||MM(id)).title}
-function allIds(){return STAGES.flatMap(s=>[s.worked,s.faded,...s.solo])}
+function stIds(s){return [s.worked,s.faded,...(s.extra||[]),...s.solo]}
+function allIds(){return STAGES.flatMap(stIds)}
 function doneCount(){return allIds().filter(id=>S.guided[id]||isDone(id)).length}
 
 /* ---------- schematic ---------- */
@@ -703,30 +1061,33 @@ function draw(c,o={}){o.hl=o.hl||{};const U=66,PD=58,xs=[],ys=[];
    const vert=Math.abs(uy)>0.8,off=vert?22:(e.t==="R"?20:26),lx=cx-uy*off,ly=cy+ux*off;
    lab.push(`<text class="el${col===DIM?" dim":""}" x="${lx}" y="${ly+4}" text-anchor="${vert?(lx>cx?"start":"end"):"middle"}">${e.n}</text>`);prev=pos+h});
    seg(P2(prev),B)}
-  (o.ar||[]).filter(a=>a[0]===k).forEach(([_,sg,t])=>{const {P2,ux,uy,L,n,st,sp}=arI,tp=n?Math.max(14,st-sp/2-6):L*0.5,pt=P2(Math.min(tp,L-14)),dx=ux*sg,dy=uy*sg,a2=Math.atan2(dy,dx)*180/Math.PI,ox=uy*19,oy=-ux*19;
-   top.push(`<g transform="translate(${pt[0]},${pt[1]}) rotate(${a2})"><path d="M-6 -5L6 0L-6 5z" fill="${ACC}"/></g><text class="cur" x="${pt[0]+ox}" y="${pt[1]+oy+4}" text-anchor="middle">${t}</text>`)})});
+  (o.ar||[]).filter(a=>a[0]===k).forEach(([_,sg,t])=>{const {P2,ux,uy,L,n,st,sp}=arI,tp=n?Math.max(14,st-sp/2-6):L*0.5,pt=P2(Math.min(tp,L-14)),dx=ux*sg,dy=uy*sg,a2=Math.atan2(dy,dx)*180/Math.PI,ox=uy*19,oy=-ux*19,vt=Math.abs(uy)>.6&&!n;const vq=Math.abs(uy)>.8;
+   top.push(`<g transform="translate(${pt[0]},${pt[1]}) rotate(${a2})"><path d="M-6 -5L6 0L-6 5z" fill="${ACC}"/></g><text class="cur" x="${pt[0]+(vq||vt?Math.sign(ox)*11:ox)}" y="${pt[1]+(vt&&!vq?-6:oy)+4}" text-anchor="${vq||vt?(ox>0?"start":"end"):"middle"}">${t}</text>`)})});
  const nodes=Object.entries(c.nodes).map(([id,[x,y]])=>{const deg=c.br.filter(b=>b.a===id||b.b===id).length,cx=X(x),cy=Y(y),hi=hn.includes(id);let t="";
   if(hi)t+=`<circle cx="${cx}" cy="${cy}" r="9" fill="none" stroke="${ACC}" stroke-width="2"/>`;
   if(deg>=3||hi)t+=`<circle cx="${cx}" cy="${cy}" r="3.6" fill="${anyHl&&!hi&&hb&&!c.br.some((b,k)=>hb.includes(k)&&(b.a===id||b.b===id))?DIM:INK}"/>`;
-  const nl=nodeLabel(id);if(nl)t+=`<text class="nl${hi?" hi":""}" x="${cx-9}" y="${cy-9}" text-anchor="end">${nl}</text>`;return t}).join("");
+  const nl=nodeLabel(id);if(nl){const ds=[];c.br.forEach(b=>{const L=[c.nodes[b.a],...(b.via||[]),c.nodes[b.b]];if(b.a===id)ds.push(Math.atan2(L[1][1]-y,L[1][0]-x));if(b.b===id){const z=L[L.length-2];ds.push(Math.atan2(z[1]-y,z[0]-x))}});
+   const far=a=>Math.min(9,...ds.map(d=>{const e=Math.abs(a-d)%(2*Math.PI);return Math.min(e,2*Math.PI-e)})),df=-.75*Math.PI;let best=df;if(far(df)<.6)for(let q=0;q<8;q++){const a=q*Math.PI/4;if(far(a)>far(best)+.15)best=a}
+   t+=best===df?`<text class="nl${hi?" hi":""}" x="${cx-9}" y="${cy-9}" text-anchor="end">${nl}</text>`:`<text class="nl${hi?" hi":""}" x="${cx+Math.cos(best)*17}" y="${cy+Math.sin(best)*17+5}" text-anchor="middle">${nl}</text>`}return t}).join("");
  return `<svg class="sch" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${out.join("")}${nodes}${lab.join("")}${top.join("")}</svg>`}
 
 /* ---------- layout ---------- */
 function go(v){if(v.st!==undefined&&v.st!==V.st)rwOpen=false;TT={q:0,msg:null,pick:null};Object.assign(V,v);tw=false;showSol=false;msg=null;whyOpen=false;selfOpen=false;S.at=V;save();render();window.scrollTo(0,0)}
-function rail(){return `<nav class="rail"><button class="stg${V.part==="intro"?" on":""}" data-intro="1"><span class="sn">i</span><span class="stx"><b>How this book works</b><small>Read this first</small></span></button>${STAGES.map((s,i)=>{const ids=[s.worked,s.faded,...s.solo],d=ids.filter(id=>S.guided[id]||isDone(id)).length;
+function rail(){return `<nav class="rail"><button class="stg${V.part==="intro"?" on":""}" data-intro="1"><span class="sn">i</span><span class="stx"><b>How this book works</b><small>Read this first</small></span></button>${STAGES.map((s,i)=>{const ids=stIds(s),d=ids.filter(id=>S.guided[id]||isDone(id)).length;
  return `<button class="stg${i===V.st&&V.part!=="intro"?" on":""}${d===ids.length?" done":""}" data-st="${i}"><span class="sn">${d===ids.length?"✓":i+1}</span><span class="stx"><b>${s.t}</b><small>${d}/${ids.length}</small></span></button>`}).join("")}</nav>`}
-function parts(){const s=STAGES[V.st];const P_=[["worked","Worked example",S.guided[s.worked]],["faded","Try one, with help",S.guided[s.faded]],["solo",`Practice problems (${s.solo.length})`,s.solo.every(isDone)],...(TUT[V.st]?[["tut","Watch the trick",false]]:[]),["play","Try it on the circuit",false]];
+function parts(){const s=STAGES[V.st];const P_=[["worked","Worked example",S.guided[s.worked]],["faded","Try one, with help",S.guided[s.faded]],...(s.extra?[["extra",s.extra.length>1?"Harder examples":"Harder example",s.extra.every(x=>S.guided[x])]]:[]),["solo",`Practice, easy to hard (${s.solo.length})`,s.solo.every(isDone)],...(TUT[V.st]?[["tut","Watch the trick",false]]:[]),...(s.pl!==undefined?[["play","Try it on the circuit",false]]:[])];
  return `<div class="parts">${P_.map(([k,n,d],i)=>`<button data-part="${k}" class="${V.part===k?"on":""}"><i>${d?"✓":i+1}</i>${n}</button>`).join("")}</div>`}
-function intro(){return `<main class="main intro"> <h1>Kirchhoff's laws, learned by solving circuits</h1>
- <p>Two rules are enough to solve any circuit in JEE. At a junction, the current flowing in equals the current flowing out (the <b>junction rule</b>). Round any closed loop, the rises and drops of potential add up to zero (the <b>loop rule</b>).</p>
- <p>This book teaches both rules by working through past exam circuits, starting with a single junction and ending with JEE Advanced networks.</p>
+function intro(){return `<main class="main intro"> <h1>Kirchhoff's laws, from the first wire to JEE Advanced</h1>
+ <p>There are only two rules. At a junction, the current coming in equals the current going out (the <b>junction rule</b>). Round a loop, the ups and downs of potential add to zero (the <b>loop rule</b>).</p>
+ <p>The first stages need only class 10 physics. Every stage starts easy, then climbs. New to this? Start at stage 1. Revising for JEE? Pick any problem from the map.</p>
+ <h2>Every practice problem, easy to hard</h2>
+ <div class="map"><span></span>${[1,2,3,4].map(l=>`<span class="lv lv${l}">${LVN[l]}</span>`).join("")}${STAGES.map((s,i)=>`<b>${i+1}. ${s.t}</b>${[1,2,3,4].map(l=>`<div>${s.solo.map((x,k)=>LV[x]===l?`<button class="${isDone(x)?"ok":""}" data-jump="${i},${k}" title="${titleOf(x).replace(/<[^>]+>/g,"")}" aria-label="Stage ${i+1}, problem ${k+1}: ${titleOf(x).replace(/<[^>]+>/g,"")}">${isDone(x)?"✓":k+1}</button>`:"").join("")}</div>`).join("")}`).join("")}</div>
  <h2>What you do in each stage</h2>
- <ol><li><b>Worked example.</b> Read the solution one step at a time. In each step, the parts of the circuit being used stay dark and the rest turns grey.</li>
- <li><b>Try one, with help.</b> A similar circuit. Some steps are left for you: type your number and press Check.</li>
- <li><b>Practice problems.</b> Solve on your own. Hints and a full solution are there if you need them.</li></ol>
- <h2>The six stages</h2>
- <div class="stl">${STAGES.map((x,i)=>`<span>${i+1}</span><div><b>${x.t}</b> — <em>${x.s}</em></div>`).join("")}</div>
- <p class="mute" style="margin-top:18px">Your progress is saved in this browser, so you can stop and come back.</p>
+ <ol><li><b>Worked example.</b> An easy one, one step at a time. The part being used stays dark; the rest turns grey.</li>
+ <li><b>Try one, with help.</b> You fill in some of the steps.</li>
+ <li><b>Harder example.</b> The same idea at exam level.</li>
+ <li><b>Practice, easy to hard.</b> Hints and a full solution are there if you get stuck.</li></ol>
+ <p class="mute" style="margin-top:18px">Your progress is saved in this browser.</p>
  <div class="nav"><span></span><button class="btn" id="begin">Start stage 1: ${STAGES[0].t}</button></div></main>`}
 /* ---------- try it on the circuit: one hands-on panel per stage ---------- */
 const PL={walk:0,guess:null,probe:[],gnd:"C",x:null,cells:{0:1,2:1},jn:null};
@@ -757,7 +1118,7 @@ function supC(){const e1=PL.cells[0],e2=PL.cells[2];return {nodes:{P:[3.4,0],Q:[
  {a:"Q",b:"P",via:[[6.8,3.6],[6.8,0]],el:[...(e2?[Object.assign(E_(6*e2,"6 V"),{seg:1})]:[]),Object.assign(R_(2),{seg:2})]}]}}
 function loopSteps(){const c=PC.loop,I=solve(c).I[0];return c.br.map((b,k)=>{const e=b.el[0],d=e.t==="E"?e.v:-I*e.v;return {k,e,d,from:b.a,to:b.b,why:e.t==="E"?(d>0?"You cross the cell from its short (−) plate to its long (+) plate: up by "+Math.abs(d)+" V.":"You cross the cell from + to −: down by "+Math.abs(d)+" V."):"You walk along the current through "+e.n+": down by I × R = "+fmt(I)+" × "+e.v+" = "+fmt(-d)+" V."}})}
 
-function playView(){const si=V.st;let fig="",side="";
+function playView(){const si=STAGES[V.st].pl;let fig="",side="";
  if(si===0){const c=PC.kcl,{I}=solve(c),P=nodeXY(c),n=PL.jn;let ar=[],rows="";
   if(n){let tin=0,tout=0,li=[],lo=[];c.br.forEach((b,k)=>{if(b.a!==n&&b.b!==n)return;const v=I[k];if(Math.abs(v)<1e-9)return;ar.push([k,v>=0?1:-1,amp(v)]);
     const inn=(b.b===n)===(v>0);const o=b.a===n?b.b:b.a;(inn?li:lo).push(amp(v)+(inn?" from ":" to ")+o);if(inn)tin+=Math.abs(v);else tout+=Math.abs(v)});
@@ -834,7 +1195,7 @@ TC.sup=(e1,e2)=>({nodes:{P:[3.4,0],Q:[3.4,3.6]},gnd:"Q",br:[
  {a:"Q",b:"P",via:[[6.8,3.6],[6.8,0]],el:[...(e2?[Object.assign(E_(6*e2,"6 V"),{seg:1})]:[]),Object.assign(R_(2),{seg:2})]}]});
 const I6=(a,b)=>solve(TC.sup(a,b)).I[1];
 const TUT={
-4:[
+5:[
 {id:"tb",t:"Spot a balanced bridge",fin:{v:3.6,calc:()=>Req(TC.br(2,4,3,6,5),"A","B")},
  steps:[
  {c:TC.br(2,4,3,6,5),h:"Find the resistance between A and B. The 5 Ω across the middle makes this look like a hard problem."},
@@ -868,7 +1229,7 @@ const TUT={
  {c:TC.cube(),o:{hl:{n:["A","G"]}},ov:P=>tg(P.B,40,40,"R<tspan baseline-shift='sub' font-size='10'>AG</tspan> = 5R/6","tot"),h:"So \\(R_{AG}=V/I=\\dfrac{5R}{6}\\). Three symmetry groups, no equations to solve."}],
  tryit:{c:TC.cube(),intro:"Same cube, but now the cell is across the face diagonal A to C.",
   qs:[{q:"Group the edges by symmetry. What is R<sub>AC</sub>?",opts:["3R/4","5R/6","7R/12","R/2"],ok:0,val:0.75,good:"Right: 3R/4. The mirror through A, C, G, E makes D match B and H match F.",bad:"Look for the mirror plane through A, C, E and G: D matches B, H matches F. Then the junction rule gives the rest."}]}}],
-5:[
+6:[
 {id:"tl",t:"The infinite ladder",fin:{v:(1+Math.sqrt(5))/2,calc:()=>Req(TC.ladder(1,1,60),"A","B")},
  steps:[
  {c:TC.ladderDraw(),ov:P=>tg(P.t4,26,P.B[1]/2-P.t4[1]/2+4,"…",""),h:"Each step of this ladder is a 1 Ω along the top and a 1 Ω down to the bottom rail. It goes on for ever. Find the resistance between A and B."},
@@ -913,9 +1274,9 @@ function bindTut(){const L=TUT[V.st],ti=Math.min(V.k,L.length-1),tu=L[ti],n=tu.s
  $$("[data-o]").forEach(e=>e.onclick=()=>ans(+e.dataset.o))}
 function render(){const s=STAGES[V.st];
  $("#prog").innerHTML=`<span>${doneCount()}</span> of ${allIds().length} problems done`;
- if(V.part==="intro"){$("#app").innerHTML=rail()+intro();$("#begin").onclick=()=>go({st:0,part:"worked",k:0,step:0});$$("[data-st]").forEach(b=>b.onclick=()=>go({st:+b.dataset.st,part:"worked",k:0,step:0}));return}
- let body="";const id=V.part==="worked"?s.worked:V.part==="faded"?s.faded:s.solo[Math.min(V.k,s.solo.length-1)];
- body=V.part==="tut"&&TUT[V.st]?tutView():V.part==="play"?playView():V.part==="solo"?soloView(id):guidedView(id,V.part==="faded");
+ if(V.part==="intro"){$("#app").innerHTML=rail()+intro();$$("[data-jump]").forEach(b=>b.onclick=()=>{const [a,k]=b.dataset.jump.split(",").map(Number);go({st:a,part:"solo",k,step:0})});$("#begin").onclick=()=>go({st:0,part:"worked",k:0,step:0});$$("[data-st]").forEach(b=>b.onclick=()=>go({st:+b.dataset.st,part:"worked",k:0,step:0}));return}
+ let body="";const id=V.part==="worked"?s.worked:V.part==="faded"?s.faded:V.part==="extra"&&s.extra?s.extra[Math.min(V.k,s.extra.length-1)]:s.solo[Math.min(V.k,s.solo.length-1)];
+ if(V.part==="extra"&&!s.extra)V.part="solo";if(V.part==="play"&&s.pl===undefined)V.part="worked";body=V.part==="tut"&&TUT[V.st]?tutView():V.part==="play"?playView():V.part==="solo"?soloView(id):(V.part==="extra"&&s.extra.length>1?`<div class="solist">${s.extra.map((x,j)=>`<button class="${j===V.k?"on":""}" data-k="${j}"><i>${S.guided[x]?"✓":j+1}</i>${T(titleOf(x))}</button>`).join("")}</div>`:"")+guidedView(id,V.part==="faded");
  $("#app").innerHTML=`${rail()}<main class="main"><header class="sh"><div class="kick">Stage ${V.st+1} of ${STAGES.length}</div><h1>${s.t}</h1><p>${s.s}</p></header>${parts()}${body}${rwCard()}</main>`;
  bind(id)}
 function rwCard(){const r=RW[V.st];if(!r)return "";
@@ -923,35 +1284,35 @@ function rwCard(){const r=RW[V.st];if(!r)return "";
 function figCard(id,o,cap){return `<figure class="figc">${draw(circ(id),o)}${cap?`<figcaption>${cap}</figcaption>`:""}</figure>`}
 function guidedView(id,faded){const g=G[id],n=g.steps.length,k=Math.min(V.step,n-1),st=g.steps[k],it=PM(id)||MM(id);
  const gin=S.gin[id]||{},need=st.in&&gin[k]===undefined;
- const shownAr=st.in?(gin[k]!==undefined?st.ar:null):st.ar;
+ const shownAr=st.in?(gin[k]!==undefined?st.ar:st.ar0||null):st.ar;
  const stmt=T(it.stmt);
  return `<div class="lay"><div class="figcol">${figCard(id,{hl:st.hl,ar:shownAr||[]},"")}</div>
- <section class="card stepc"><div class="pstmt"><div class="lab">${faded?"Try one, with help":"Worked example"}: ${T(it.title)}</div><p>${stmt}</p></div>
+ <section class="card stepc"><div class="pstmt"><div class="lab">${faded?"Try one, with help":V.part==="extra"?"Harder example":"Worked example"}: ${T(it.title)}</div><p>${stmt}</p></div>
  <div class="dots">${g.steps.map((x,j)=>`<span class="${j<k?"p":j===k?"c":""}${x.in?" y":""}" title="${x.t}"></span>`).join("")}<em>Step ${k+1} of ${n}</em></div>
  <h2 class="stt">${st.t}</h2>
  ${st.rule?`<div class="rule"><span class="rl">Rule used here</span>${K(st.rule)}</div>`:""}
  <div class="sb">${K(st.h)}</div>
  ${st.self?`<div class="selfx">${selfOpen?`<div class="lab">Compare with yours</div>${K(st.self)}`:`<button class="btn ghost sm" id="selfBtn">I've written it — compare with the answer</button>`}</div>`:""}
  ${st.in?`<div class="inbox"><div class="lab">Your step</div><div class="q">${K(st.in.p)}</div>${gin[k]!==undefined?`<div class="fb ok">${gin[k]==="shown"?"Here is the answer:":"That is correct."}</div>${K(st.rev)}`:`<div class="ansrow"><div class="field"><input id="gans" inputmode="decimal" autocomplete="off" placeholder="?"><span class="u">${st.in.u}</span></div><button class="btn" id="gchk">Check</button><button class="btn ghost sm" id="gshow">Show the answer</button></div><div class="fb${msg?" "+msg.k:""}">${msg?msg.t:""}</div>`}</div>`:""}
- ${st.why?`<div class="why"><button id="whyBtn" class="whyq">Why? ${st.why[0]}</button>${whyOpen?`<p>${st.why[1]}</p>`:""}</div>`:""}
- <div class="nav"><button class="btn ghost" id="back" ${k===0?"disabled":""}>Back</button>${k<n-1?`<button class="btn" id="next" ${need?"disabled":""}>Next step</button>`:`<button class="btn" id="fin" ${need?"disabled":""}>${faded?"Next: practice problems":"Next: try one with help"}</button>`}</div></section></div>`}
+ ${st.why?`<div class="why"><button id="whyBtn" class="whyq">${st.why[0]}</button>${whyOpen?`<p>${st.why[1]}</p>`:""}</div>`:""}
+ <div class="nav"><button class="btn ghost" id="back" ${k===0?"disabled":""}>Back</button>${k<n-1?`<button class="btn" id="next" ${need?"disabled":""}>Next step</button>`:`<button class="btn" id="fin" ${need?"disabled":""}>${V.part==="worked"?"Next: try one with help":V.part==="faded"&&STAGES[V.st].extra?"Next: a harder example":V.part==="extra"&&V.k<STAGES[V.st].extra.length-1?"Next harder example":"Next: practice"}</button>`}</div></section></div>`}
 function soloView(id){const s=STAGES[V.st],p=PM(id),m=MM(id),it=p?(tw?itemOf(p,"twist"):itemOf(p,"main")):null;
  const done=tw?!!S.twist[id]:isDone(id),stmt=T(p?it.stmt:m.stmt),sol=T(p?it.sol:m.sol),nh=S.hints[id]||0;
- let ar=[];if(p&&done&&it.ask.br!==undefined){const v=solve(it.c).I[it.ask.br];ar=[[it.ask.br,v>=0?1:-1,fmt(Math.abs(v),3)+" "+(it.unit==="A"?"A":"")]]}
- const list=`<div class="solist">${s.solo.map((x,j)=>`<button class="${j===V.k?"on":""}" data-k="${j}"><i>${isDone(x)?"✓":j+1}</i>${T(titleOf(x))}${PM(x)&&PM(x).src?`<em>${PM(x).src}</em>`:""}</button>`).join("")}</div>`;
+ let ar=[...((p&&p.giv)||[])];if(p&&done&&it.ask.br!==undefined){const v=solve(it.c).I[it.ask.br];ar=[...ar.filter(a=>a[0]!==it.ask.br),[it.ask.br,v>=0?1:-1,fmt(Math.abs(v),3)+" "+(it.unit==="A"?"A":"")]]}
+ const list=`<div class="solist">${s.solo.map((x,j)=>`${j===0||LV[x]!==LV[s.solo[j-1]]?`<span class="lv lv${LV[x]}">${LVN[LV[x]]}</span>`:""}<button class="${j===V.k?"on":""}" data-k="${j}"><i>${isDone(x)?"✓":j+1}</i>${T(titleOf(x))}${PM(x)&&PM(x).src?`<em>${PM(x).src}</em>`:""}</button>`).join("")}</div>`;
  return `${list}<div class="lay solo"><div class="figcol">${figCard(id,{ar},"",true)}</div>
- <section class="card stepc"><div class="lab">${tw?"Same circuit, one change":"Practice problem "+(V.k+1)+" of "+s.solo.length}${p&&p.src?`, <span class="tag">${p.src}</span>`:""}</div>
+ <section class="card stepc"><div class="lab">${tw?"Same circuit, one change":LVN[LV[id]]+", problem "+(V.k+1)+" of "+s.solo.length}${p&&p.src?`, <span class="tag">${p.src}</span>`:""}</div>
  <h2 class="stt">${T(titleOf(id))}</h2>${tw?`<p class="mute">${T(p.stmt)}</p><div class="twist">${stmt}</div>`:`<p class="stmtx">${stmt}</p>`}
  <div class="ansrow"><div class="field"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="?"><span class="u">${p?it.unit:m.unit}</span></div><button class="btn" id="chk">Check</button>${done?`<span class="okp">✓ Solved</span>`:""}</div>
  <div class="fb${msg?" "+msg.k:""}">${msg?msg.t:""}</div>
- ${p&&!tw&&!done?`<div class="hints">${p.hints.slice(0,nh).map((h,j)=>`<div class="hint"><b>${["Hint","Method","Next step"][j]}</b>${T(h)}</div>`).join("")}${nh<3?`<button class="btn ghost sm" id="hint">${["Give me a hint","Show the method","Show the next step"][nh]}</button>`:""}</div>`:""}
+ ${(p||m).hints&&!tw&&!done?`<div class="hints">${(p||m).hints.slice(0,nh).map((h,j)=>`<div class="hint"><b>${["Hint","Method","Next step"][j]}</b>${T(h)}</div>`).join("")}${nh<(p||m).hints.length?`<button class="btn ghost sm" id="hint">${["Give me a hint","Show the method","Show the next step"][nh]}</button>`:""}</div>`:""}
  ${showSol||done?`<div class="solb"><div class="lab">Worked solution</div>${sol}</div>`:`<button class="btn ghost sm" id="sol">Show the worked solution</button>`}
  ${V.k===s.solo.length-1&&s.nx?`<p class="bridge">Next: ${s.nx}</p>`:""}${V.k===s.solo.length-1&&V.st===STAGES.length-1?`<p class="bridge">This is the last problem in the book.</p>`:""}
- <div class="nav">${p&&!tw&&S.solved[id]?`<button class="btn ghost" id="twb">Try it with one change</button>`:""}${tw?`<button class="btn ghost" id="untw">Back to the original problem</button>`:""}${nextLabel()?`<button class="btn" id="nx">${nextLabel()}</button>`:""}</div></section></div>`}
+ <div class="nav">${p&&TW[id]&&!tw&&S.solved[id]?`<button class="btn ghost" id="twb">Try it with one change</button>`:""}${tw?`<button class="btn ghost" id="untw">Back to the original problem</button>`:""}${nextLabel()?`<button class="btn" id="nx">${nextLabel()}</button>`:""}</div></section></div>`}
 function nextLabel(){const s=STAGES[V.st];if(V.k<s.solo.length-1)return "Next problem";if(V.st<STAGES.length-1)return `Next: stage ${V.st+2}, ${STAGES[V.st+1].t}`;return ""}
 function bind(id){$$("[data-intro]").forEach(b=>b.onclick=()=>go({part:"intro",st:0,k:0,step:0}));$$("[data-st]").forEach(b=>b.onclick=()=>go({st:+b.dataset.st,part:"worked",k:0,step:0}));
  $$("[data-part]").forEach(b=>b.onclick=()=>go({part:b.dataset.part,step:0,k:0}));
- $$("[data-k]").forEach(b=>b.onclick=()=>go({k:+b.dataset.k}));
+ $$("[data-k]").forEach(b=>b.onclick=()=>go({k:+b.dataset.k,step:0}));
  if($("#rwBtn"))$("#rwBtn").onclick=()=>{rwOpen=true;render()};if($("#rwX"))$("#rwX").onclick=()=>{rwOpen=false;render()};
  if($("#recall"))$("#recall").onclick=()=>{const r=RW[V.st];rwOpen=false;go(r.recall[1])};
  if(V.part==="play"){bindPlay();return}
@@ -960,7 +1321,7 @@ function bind(id){$$("[data-intro]").forEach(b=>b.onclick=()=>go({part:"intro",s
  if(V.part!=="solo"){const g=G[id],k=Math.min(V.step,g.steps.length-1),st=g.steps[k];
   if($("#back"))$("#back").onclick=()=>{V.step=k-1;msg=null;whyOpen=false;selfOpen=false;render()};
   if($("#next"))$("#next").onclick=()=>{V.step=k+1;msg=null;whyOpen=false;selfOpen=false;S.at=V;save();render()};
-  if($("#fin"))$("#fin").onclick=()=>{S.guided[id]=Date.now();save();go(V.part==="worked"?{part:"faded",step:0}:{part:"solo",k:0})};
+  if($("#fin"))$("#fin").onclick=()=>{S.guided[id]=Date.now();save();go(V.part==="worked"?{part:"faded",step:0,k:0}:V.part==="faded"&&s.extra?{part:"extra",step:0,k:0}:V.part==="extra"&&V.k<s.extra.length-1?{k:V.k+1,step:0}:{part:"solo",k:0,step:0})};
   if($("#whyBtn"))$("#whyBtn").onclick=()=>{whyOpen=!whyOpen;render()};
   if($("#selfBtn"))$("#selfBtn").onclick=()=>{selfOpen=true;render()};
   const rec=v=>{S.gin[id]=S.gin[id]||{};S.gin[id][k]=v;save();msg=null;render()};
@@ -980,6 +1341,17 @@ function bind(id){$$("[data-intro]").forEach(b=>b.onclick=()=>go({part:"intro",s
  if($("#twb"))$("#twb").onclick=()=>{tw=true;msg=null;showSol=false;render()};
  if($("#untw"))$("#untw").onclick=()=>{tw=false;msg=null;showSol=false;render()};
  if($("#nx"))$("#nx").onclick=()=>V.k<s.solo.length-1?go({k:V.k+1}):go({st:V.st+1,part:"worked",k:0,step:0});}
+window.__selfTest=()=>{const bad=[];let n=0;const ok=(c,m)=>{n++;if(!c)bad.push(m)};
+ allIds().forEach((id,i,a)=>ok(a.indexOf(id)===i,"dup "+id));
+ STAGES.forEach((s,si)=>{[s.worked,s.faded,...(s.extra||[])].forEach(id=>{ok(!!G[id],"no guide "+id);G[id].steps.forEach((x,k)=>{go({st:si,part:id===s.worked?"worked":id===s.faded?"faded":"extra",k:Math.max(0,(s.extra||[]).indexOf(id)),step:k});ok(!!$(".stepc h2")&&!$(".katex-error"),"render "+id+k)})});
+  s.solo.forEach((id,k)=>{ok(LV[id]>0,"level "+id);if(k)ok(LV[id]>=LV[s.solo[k-1]],"order "+id);const p=PM(id),m=MM(id);go({st:si,part:"solo",k});ok(!!$("#ans")&&!$("#app").innerText.includes("undefined"),"render "+id);ok((p||m).hints,"hints "+id);
+   let v;const R=solve(p||m.c);if(m)v=m.q(R);else if(p.calc)v=p.calc(R);else if(p.ask.br!==undefined||p.ask.vdiff)v=askValue(itemOf(p,"main"),R);
+   if(v!==undefined)ok(Math.abs(v-(p||m).ans)<=(p||m).tol,id+" solver "+v+" vs "+(p||m).ans);
+   ((p||m).mist||[]).forEach(([x])=>ok(Math.abs(x-(p||m).ans)>(p||m).tol,"mist=ans "+id))})});
+ const X=(id)=>solve(PM(id)),z=(v,t,m)=>ok(Math.abs(v-t)<1e-6,m+" "+v);
+ let r=X("l7");z(r.V.A-r.V.D,0,"l7");z(X("t3").I[3],0,"t3");{const f=e=>{const c=cloneC(PM("t5"));c.br[4].el[0].v=e;return -solve(c).I[3]};z(f(8),5,"t5");z(f(-8),1,"t5b")}z(X("t4").I[0],1,"t4");z(X("n3").I[6],1,"n3");z(X("b1").I[4],0,"b1");z(X("b3").I[4],0,"b3");z(X("b2").I[4],0,"b2");
+ z(solve(MM("D0").c).I[0],2,"D0");z(solve(MM("D0").c).I[4],1,"D0b");z(solve(MM("D1").c).I[0],3,"D1");z(solve(MM("D1").c).I[4],-1,"D1b");z(solve(MM("NW").c).I[0],2,"NW");z(solve(MM("BW").c).I[5],3,"BW");z(solve(MM("TH").c).I[4],-2,"TH");z(solve(MM("L0").c).I[1],2,"L0");
+ return {n,bad}};
 render();
 
 </script></body></html>
